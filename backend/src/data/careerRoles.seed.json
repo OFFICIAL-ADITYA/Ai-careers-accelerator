@@ -1,0 +1,126 @@
+[
+  {
+    "slug": "backend-developer",
+    "title": "Backend Developer",
+    "category": "software_engineering",
+    "description": "Designs scalable APIs, relational/NoSQL databases, authentication systems, and reliable server-side services.",
+    "isActive": true,
+    "requiredSkills": [
+      { "skillSlug": "nodejs", "importance": "mandatory", "targetLevel": 4, "weight": 1.2 },
+      { "skillSlug": "expressjs", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "javascript", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "mongodb", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "sql", "importance": "mandatory", "targetLevel": 3, "weight": 0.9 },
+      { "skillSlug": "rest-api", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "jwt", "importance": "mandatory", "targetLevel": 3, "weight": 0.9 },
+      { "skillSlug": "docker", "importance": "mandatory", "targetLevel": 3, "weight": 0.9 },
+      { "skillSlug": "git", "importance": "mandatory", "targetLevel": 4, "weight": 0.8 },
+      { "skillSlug": "redis", "importance": "optional", "targetLevel": 3, "weight": 0.6 },
+      { "skillSlug": "unit-testing", "importance": "optional", "targetLevel": 3, "weight": 0.7 },
+      { "skillSlug": "system-design", "importance": "optional", "targetLevel": 3, "weight": 0.6 }
+    ]
+  },
+  {
+    "slug": "frontend-developer",
+    "title": "Frontend Developer",
+    "category": "software_engineering",
+    "description": "Builds accessible, responsive, high-performance web interfaces with modern React architecture and state management.",
+    "isActive": true,
+    "requiredSkills": [
+      { "skillSlug": "react", "importance": "mandatory", "targetLevel": 4, "weight": 1.2 },
+      { "skillSlug": "javascript", "importance": "mandatory", "targetLevel": 4, "weight": 1.1 },
+      { "skillSlug": "html5", "importance": "mandatory", "targetLevel": 4, "weight": 0.9 },
+      { "skillSlug": "css3", "importance": "mandatory", "targetLevel": 4, "weight": 0.9 },
+      { "skillSlug": "tailwind-css", "importance": "mandatory", "targetLevel": 3, "weight": 0.8 },
+      { "skillSlug": "accessibility", "importance": "mandatory", "targetLevel": 3, "weight": 0.8 },
+      { "skillSlug": "rest-api", "importance": "mandatory", "targetLevel": 3, "weight": 0.8 },
+      { "skillSlug": "git", "importance": "mandatory", "targetLevel": 3, "weight": 0.7 },
+      { "skillSlug": "typescript", "importance": "optional", "targetLevel": 3, "weight": 0.7 },
+      { "skillSlug": "tanstack-query", "importance": "optional", "targetLevel": 3, "weight": 0.6 },
+      { "skillSlug": "vitest", "importance": "optional", "targetLevel": 3, "weight": 0.5 },
+      { "skillSlug": "vite", "importance": "optional", "targetLevel": 3, "weight": 0.5 }
+    ]
+  },
+  {
+    "slug": "fullstack-developer",
+    "title": "Full-Stack Developer",
+    "category": "software_engineering",
+    "description": "Owns end-to-end delivery across React UIs, Express/Node APIs, database modeling, and containerized deployments.",
+    "isActive": true,
+    "requiredSkills": [
+      { "skillSlug": "react", "importance": "mandatory", "targetLevel": 4, "weight": 1.1 },
+      { "skillSlug": "nodejs", "importance": "mandatory", "targetLevel": 4, "weight": 1.1 },
+      { "skillSlug": "expressjs", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "javascript", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "mongodb", "importance": "mandatory", "targetLevel": 3, "weight": 0.9 },
+      { "skillSlug": "rest-api", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "git", "importance": "mandatory", "targetLevel": 4, "weight": 0.8 },
+      { "skillSlug": "docker", "importance": "optional", "targetLevel": 3, "weight": 0.7 },
+      { "skillSlug": "postgresql", "importance": "optional", "targetLevel": 3, "weight": 0.6 },
+      { "skillSlug": "ci-cd", "importance": "optional", "targetLevel": 3, "weight": 0.5 },
+      { "skillSlug": "unit-testing", "importance": "optional", "targetLevel": 3, "weight": 0.6 }
+    ]
+  },
+  {
+    "slug": "data-analyst",
+    "title": "Data Analyst",
+    "category": "data_ai",
+    "description": "Transforms raw datasets into actionable business insights using SQL, Python, statistics, and BI dashboards.",
+    "isActive": true,
+    "requiredSkills": [
+      { "skillSlug": "sql", "importance": "mandatory", "targetLevel": 4, "weight": 1.2 },
+      { "skillSlug": "python", "importance": "mandatory", "targetLevel": 3, "weight": 1.0 },
+      { "skillSlug": "pandas", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "statistics", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      {
+        "skillSlug": "data-visualization",
+        "importance": "mandatory",
+        "targetLevel": 4,
+        "weight": 0.9
+      },
+      { "skillSlug": "excel", "importance": "mandatory", "targetLevel": 4, "weight": 0.8 },
+      { "skillSlug": "power-bi", "importance": "optional", "targetLevel": 3, "weight": 0.7 },
+      { "skillSlug": "tableau", "importance": "optional", "targetLevel": 3, "weight": 0.6 },
+      { "skillSlug": "bigquery", "importance": "optional", "targetLevel": 3, "weight": 0.5 },
+      { "skillSlug": "communication", "importance": "mandatory", "targetLevel": 4, "weight": 0.8 }
+    ]
+  },
+  {
+    "slug": "ml-engineer",
+    "title": "Machine Learning Engineer",
+    "category": "data_ai",
+    "description": "Builds, evaluates, and serves NLP, predictive ML, and LLM-powered production inference pipelines.",
+    "isActive": true,
+    "requiredSkills": [
+      { "skillSlug": "python", "importance": "mandatory", "targetLevel": 5, "weight": 1.2 },
+      { "skillSlug": "scikit-learn", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "numpy", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "pandas", "importance": "mandatory", "targetLevel": 4, "weight": 0.9 },
+      { "skillSlug": "pytorch", "importance": "mandatory", "targetLevel": 3, "weight": 0.9 },
+      { "skillSlug": "fastapi", "importance": "mandatory", "targetLevel": 3, "weight": 0.8 },
+      { "skillSlug": "nlp", "importance": "optional", "targetLevel": 3, "weight": 0.7 },
+      { "skillSlug": "docker", "importance": "mandatory", "targetLevel": 3, "weight": 0.8 },
+      { "skillSlug": "mlops", "importance": "optional", "targetLevel": 3, "weight": 0.6 },
+      { "skillSlug": "llm", "importance": "optional", "targetLevel": 3, "weight": 0.6 }
+    ]
+  },
+  {
+    "slug": "cloud-devops-engineer",
+    "title": "Cloud & DevOps Engineer",
+    "category": "cloud_devops",
+    "description": "Automates CI/CD pipelines, infrastructure as code, container orchestration, and production observability.",
+    "isActive": true,
+    "requiredSkills": [
+      { "skillSlug": "linux", "importance": "mandatory", "targetLevel": 4, "weight": 1.1 },
+      { "skillSlug": "docker", "importance": "mandatory", "targetLevel": 4, "weight": 1.2 },
+      { "skillSlug": "ci-cd", "importance": "mandatory", "targetLevel": 4, "weight": 1.0 },
+      { "skillSlug": "aws", "importance": "mandatory", "targetLevel": 4, "weight": 1.1 },
+      { "skillSlug": "github-actions", "importance": "mandatory", "targetLevel": 3, "weight": 0.9 },
+      { "skillSlug": "terraform", "importance": "mandatory", "targetLevel": 3, "weight": 0.9 },
+      { "skillSlug": "bash", "importance": "mandatory", "targetLevel": 3, "weight": 0.8 },
+      { "skillSlug": "kubernetes", "importance": "optional", "targetLevel": 3, "weight": 0.8 },
+      { "skillSlug": "prometheus", "importance": "optional", "targetLevel": 3, "weight": 0.6 },
+      { "skillSlug": "grafana", "importance": "optional", "targetLevel": 3, "weight": 0.6 }
+    ]
+  }
+]

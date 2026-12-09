@@ -1,0 +1,26 @@
+[project]
+name = "careerpilot-python-ai"
+version = "0.1.0"
+description = "Stateless AI/ML microservice for CareerPilot AI"
+requires-python = ">=3.11,<3.14"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q"

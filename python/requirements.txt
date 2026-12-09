@@ -1,0 +1,29 @@
+# CPU-only PyTorch index keeps container image compact (~1.2 GB instead of CUDA ~4 GB)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Core Web & Validation
+fastapi>=0.115.0,<0.167.0
+uvicorn[standard]>=0.30.0,<0.57.0
+pydantic>=2.10.0,<3.0.0
+pydantic-settings>=2.6.0,<3.0.0
+
+# Document Parsing (PDF adapter flagged under ADR-007 AGPLv3/Commercial review)
+pymupdf>=1.24.0,<2.3.0
+python-docx>=1.1.0,<2.0.0
+
+# NLP, ML & Semantic Embeddings
+spacy>=3.8.0,<3.9.0
+scikit-learn>=1.5.0,<2.0.0
+numpy>=2.0.0,<3.0.0
+pandas>=2.2.0,<4.0.0
+torch>=2.5.0,<3.0.0
+sentence-transformers>=3.0.0,<7.0.0
+
+# LLM Provider SDKs (behind provider-independent abstraction)
+google-genai>=1.0.0,<4.0.0
+openai>=1.50.0,<4.0.0
+
+# Quality & Testing
+ruff>=0.11.0,<0.18.0
+pytest>=8.0.0,<10.0.0
+httpx>=0.27.0,<0.30.0

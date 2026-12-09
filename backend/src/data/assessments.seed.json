@@ -1,0 +1,243 @@
+[
+  {
+    "title": "Node.js & Express API Fundamentals",
+    "category": "topic_quiz",
+    "roleSlug": "backend-developer",
+    "skillSlugs": ["nodejs", "expressjs", "rest-api"],
+    "difficulty": "intermediate",
+    "durationMinutes": 15,
+    "isAdaptive": false,
+    "isPublished": true,
+    "validationStatus": "human_verified",
+    "questions": [
+      {
+        "questionId": "node-q1",
+        "prompt": "Which HTTP status code is most appropriate when an endpoint accepts a heavy resume analysis job for asynchronous background processing?",
+        "topic": "HTTP & REST Semantics",
+        "difficultyTier": "beginner",
+        "options": ["200 OK", "201 Created", "202 Accepted", "204 No Content"],
+        "correctOptionIndex": 2,
+        "explanation": "202 Accepted signals that the request was validated and queued for asynchronous processing."
+      },
+      {
+        "questionId": "node-q2",
+        "prompt": "In Express middleware, what triggers Express to skip remaining normal middlewares and invoke the centralized error handler?",
+        "topic": "Express Error Pipeline",
+        "difficultyTier": "beginner",
+        "options": [
+          "Calling res.end()",
+          "Passing an Error object to next(err)",
+          "Returning false from middleware",
+          "Calling req.abort()"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Passing an argument to next(err) routes execution directly to 4-argument error-handling middleware."
+      },
+      {
+        "questionId": "node-q3",
+        "prompt": "Why should CPU-intensive PDF parsing and ML embedding inference be offloaded from the Node.js event loop?",
+        "topic": "Event Loop Concurrency",
+        "difficultyTier": "intermediate",
+        "options": [
+          "Node.js cannot import JSON libraries",
+          "Synchronous CPU work blocks the single-threaded JS event loop for all concurrent requests",
+          "Express disables TCP sockets during CPU work",
+          "HTTP headers expire after 10ms"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Node.js runs JS on a single event loop thread; heavy CPU tasks starve concurrent I/O requests."
+      },
+      {
+        "questionId": "node-q4",
+        "prompt": "What does refresh token reuse detection do when a previously rotated refresh token is presented again?",
+        "topic": "Authentication Security",
+        "difficultyTier": "intermediate",
+        "options": [
+          "Issues a longer-lived access token",
+          "Ignores the request silently",
+          "Revokes the entire token family for that session/user",
+          "Clears MongoDB indexes"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Reuse of an already-rotated token indicates potential theft; revoking the token family forces re-authentication."
+      }
+    ]
+  },
+  {
+    "title": "React Architecture & Web Accessibility",
+    "category": "technical_mcq",
+    "roleSlug": "frontend-developer",
+    "skillSlugs": ["react", "javascript", "accessibility"],
+    "difficulty": "intermediate",
+    "durationMinutes": 15,
+    "isAdaptive": false,
+    "isPublished": true,
+    "validationStatus": "human_verified",
+    "questions": [
+      {
+        "questionId": "react-q1",
+        "prompt": "Why does separating server state (TanStack Query) from global UI state (Redux Toolkit) prevent bugs?",
+        "topic": "State Architecture",
+        "difficultyTier": "intermediate",
+        "options": [
+          "Redux cannot store strings",
+          "TanStack Query manages cache invalidation, deduplication, and background staleness automatically",
+          "TanStack Query replaces CSS stylesheets",
+          "Redux forces page reloads on every action"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Server caches need staleness tracking, retries, and deduplication, whereas Redux excels at synchronous client UI state."
+      },
+      {
+        "questionId": "react-q2",
+        "prompt": "Under WCAG 2.2 AA, what is the minimum contrast ratio required for standard body text?",
+        "topic": "Accessibility (WCAG)",
+        "difficultyTier": "beginner",
+        "options": ["2.5:1", "3.0:1", "4.5:1", "7.0:1"],
+        "correctOptionIndex": 2,
+        "explanation": "WCAG 2.2 Level AA requires at least 4.5:1 contrast for normal text and 3.0:1 for large text."
+      },
+      {
+        "questionId": "react-q3",
+        "prompt": "Why should a Kanban board provide a dropdown or button-based status control alongside drag-and-drop?",
+        "topic": "Keyboard Accessibility",
+        "difficultyTier": "intermediate",
+        "options": [
+          "To reduce CSS file size",
+          "So keyboard-only and screen-reader users can change item status without pointer dragging",
+          "Because React forbids drag events",
+          "To bypass form validation"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Pointer-only drag interactions exclude keyboard and assistive-tech users unless an accessible alternative is provided."
+      },
+      {
+        "questionId": "react-q4",
+        "prompt": "What does React.lazy paired with Suspense achieve for route components?",
+        "topic": "Performance & Bundling",
+        "difficultyTier": "beginner",
+        "options": [
+          "Disables browser caching",
+          "Splits route bundles into on-demand chunks to shrink initial JS download size",
+          "Runs React components on MongoDB",
+          "Skips ESLint checks"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Code-splitting routes with React.lazy defers loading non-active pages until navigation."
+      }
+    ]
+  },
+  {
+    "title": "SQL & Data Analysis Core Quiz",
+    "category": "role_specific",
+    "roleSlug": "data-analyst",
+    "skillSlugs": ["sql", "pandas", "statistics"],
+    "difficulty": "beginner",
+    "durationMinutes": 15,
+    "isAdaptive": false,
+    "isPublished": true,
+    "validationStatus": "human_verified",
+    "questions": [
+      {
+        "questionId": "data-q1",
+        "prompt": "Which SQL clause filters aggregated groups after GROUP BY has been computed?",
+        "topic": "SQL Querying",
+        "difficultyTier": "beginner",
+        "options": ["WHERE", "HAVING", "ORDER BY", "DISTINCT"],
+        "correctOptionIndex": 1,
+        "explanation": "WHERE filters rows before grouping, whereas HAVING filters groups created by GROUP BY."
+      },
+      {
+        "questionId": "data-q2",
+        "prompt": "When a salary dataset has extreme high-end outliers, which metric best represents the typical candidate salary?",
+        "topic": "Descriptive Statistics",
+        "difficultyTier": "beginner",
+        "options": ["Arithmetic Mean", "Median", "Range", "Variance"],
+        "correctOptionIndex": 1,
+        "explanation": "The median is robust to skewed extreme outliers, unlike the arithmetic mean."
+      },
+      {
+        "questionId": "data-q3",
+        "prompt": "In Pandas, which method combines two DataFrames based on a shared key column similar to SQL JOIN?",
+        "topic": "Pandas Data Wrangling",
+        "difficultyTier": "beginner",
+        "options": ["df.melt()", "pd.merge()", "df.pivot()", "df.describe()"],
+        "correctOptionIndex": 1,
+        "explanation": "pd.merge() performs relational inner, left, right, and outer joins on key columns."
+      },
+      {
+        "questionId": "data-q4",
+        "prompt": "What does a LEFT JOIN return when a row in the left table has no matching key in the right table?",
+        "topic": "SQL Querying",
+        "difficultyTier": "intermediate",
+        "options": [
+          "The left row is dropped",
+          "The query throws a runtime error",
+          "The left row is kept with NULL values for right-table columns",
+          "Duplicate right rows are invented"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "LEFT JOIN preserves every row from the left table and fills unmatched right columns with NULL."
+      }
+    ]
+  },
+  {
+    "title": "Quantitative Aptitude & Logical Reasoning",
+    "category": "logical_reasoning",
+    "roleSlug": "backend-developer",
+    "skillSlugs": ["problem-solving"],
+    "difficulty": "beginner",
+    "durationMinutes": 15,
+    "isAdaptive": false,
+    "isPublished": true,
+    "validationStatus": "human_verified",
+    "questions": [
+      {
+        "questionId": "logic-q1",
+        "prompt": "A service handles 120 requests per minute on 1 worker. With linear scaling and 15% orchestration overhead, approximately how many requests per minute can 4 workers handle?",
+        "topic": "Quantitative Reasoning",
+        "difficultyTier": "intermediate",
+        "options": ["380", "408", "480", "552"],
+        "correctOptionIndex": 1,
+        "explanation": "4 * 120 = 480; subtracting 15% overhead (72) yields 408 requests per minute."
+      },
+      {
+        "questionId": "logic-q2",
+        "prompt": "If all verified skills are extracted or tested, and no unverified resume mention counts as verified, which statement MUST be true?",
+        "topic": "Deductive Logic",
+        "difficultyTier": "beginner",
+        "options": [
+          "Every resume skill is verified",
+          "A skill appearing only on a resume is not yet assessment-verified",
+          "Tests never verify skills",
+          "All verified skills are self-reported"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "By definition, a skill only listed on a resume lacks test verification and therefore is not assessment-verified."
+      },
+      {
+        "questionId": "logic-q3",
+        "prompt": "In a sequence 3, 6, 11, 18, 27, ___, what is the next number?",
+        "topic": "Pattern Recognition",
+        "difficultyTier": "beginner",
+        "options": ["36", "38", "40", "42"],
+        "correctOptionIndex": 1,
+        "explanation": "Differences increase by consecutive odd numbers: +3, +5, +7, +9, so next is +11 -> 27 + 11 = 38."
+      },
+      {
+        "questionId": "logic-q4",
+        "prompt": "An API p95 latency target is <= 300ms. If 95 of 100 requests finish within 240ms and 5 take 420ms, is the p95 target met?",
+        "topic": "Analytical Interpretation",
+        "difficultyTier": "intermediate",
+        "options": [
+          "No, because the maximum exceeds 300ms",
+          "Yes, because 95% of requests completed at or below 240ms",
+          "No, because the mean exceeds 300ms",
+          "Cannot be determined"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The 95th percentile is the threshold below which 95% of observations fall (240ms <= 300ms)."
+      }
+    ]
+  }
+]
