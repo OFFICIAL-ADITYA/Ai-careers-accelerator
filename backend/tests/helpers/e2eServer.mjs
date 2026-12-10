@@ -1,17 +1,9 @@
-import { existsSync } from 'node:fs';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import { createApp } from '../../src/app.js';
 import { parseEnv } from '../../src/config/env.js';
 import { User } from '../../src/models/index.js';
 import { runSeed } from '../../src/scripts/seed.js';
-
-const LOCAL_SYSTEM_MONGOD_PATHS = [
-  process.env.MONGO_SYSTEM_BINARY,
-  'C:\\Program Files\\MongoDB\\Server\\9.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\8.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\7.0\\bin\\mongod.exe',
-].filter(Boolean);
+import { startTestMongo, stopTestMongo } from './mongoMemory.js';
 
 const port = Number(process.env.E2E_PORT || 5055);
 const config = parseEnv({
@@ -36,11 +28,7 @@ const config = parseEnv({
 });
 
 async function start() {
-  const systemBinary = LOCAL_SYSTEM_MONGOD_PATHS.find((p) => existsSync(p));
-  const mongoServer = await MongoMemoryServer.create(
-    systemBinary ? { binary: { systemBinary } } : { binary: { version: '7.0.14' } }
-  );
-  await mongoose.connect(mongoServer.getUri(), { dbName: 'careerpilot_e2e' });
+  const mongoServer = await startTestMongo('careerpilot_e2e');
   await runSeed({ logger: { info: () => {} } });
   await Promise.all(Object.values(mongoose.models).map((model) => model.syncIndexes()));
 
@@ -328,8 +316,7 @@ async function start() {
 
   const shutdown = async () => {
     server.close();
-    await mongoose.disconnect();
-    await mongoServer.stop();
+    await stopTestMongo(mongoServer);
     process.exit(0);
   };
 

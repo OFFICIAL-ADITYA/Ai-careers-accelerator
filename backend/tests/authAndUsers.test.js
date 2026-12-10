@@ -1,6 +1,3 @@
-import { existsSync } from 'node:fs';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -17,13 +14,7 @@ import {
   UserProfile,
 } from '../src/models/index.js';
 import { runSeed } from '../src/scripts/seed.js';
-
-const LOCAL_SYSTEM_MONGOD_PATHS = [
-  process.env.MONGO_SYSTEM_BINARY,
-  'C:\\Program Files\\MongoDB\\Server\\9.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\8.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\7.0\\bin\\mongod.exe',
-].filter(Boolean);
+import { startTestMongo, stopTestMongo } from './helpers/mongoMemory.js';
 
 const testConfig = parseEnv({
   NODE_ENV: 'test',
@@ -53,11 +44,7 @@ describe('Phase 4: Auth, RBAC, IDOR & User Lifecycle (TASK-015, TASK-016, TASK-0
   let deletedStorageKeys;
 
   beforeAll(async () => {
-    const systemBinary = LOCAL_SYSTEM_MONGOD_PATHS.find((p) => existsSync(p));
-    mongoServer = await MongoMemoryServer.create(
-      systemBinary ? { binary: { systemBinary } } : { binary: { version: '7.0.14' } }
-    );
-    await mongoose.connect(mongoServer.getUri(), { dbName: 'careerpilot_auth_test' });
+    mongoServer = await startTestMongo('careerpilot_auth_test');
     await runSeed();
 
     deletedStorageKeys = [];
@@ -89,8 +76,7 @@ describe('Phase 4: Auth, RBAC, IDOR & User Lifecycle (TASK-015, TASK-016, TASK-0
   }, 120000);
 
   afterAll(async () => {
-    await mongoose.disconnect();
-    if (mongoServer) await mongoServer.stop();
+    await stopTestMongo(mongoServer);
   });
 
   beforeEach(async () => {

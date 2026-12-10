@@ -1,6 +1,3 @@
-import { existsSync } from 'node:fs';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import mongoose from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   ALL_MODELS,
@@ -12,37 +9,17 @@ import {
   ensureAllIndexes,
 } from '../src/models/index.js';
 import { runSeed } from '../src/scripts/seed.js';
-
-const LOCAL_SYSTEM_MONGOD_PATHS = [
-  process.env.MONGO_SYSTEM_BINARY,
-  'C:\\Program Files\\MongoDB\\Server\\9.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\8.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\7.0\\bin\\mongod.exe',
-].filter(Boolean);
+import { startTestMongo, stopTestMongo } from './helpers/mongoMemory.js';
 
 describe('Mongoose 26 Models, Indexes & Idempotent Seed (TASK-012 & TASK-014)', () => {
   let mongoServer;
 
   beforeAll(async () => {
-    if (process.env.TEST_MONGODB_URI) {
-      await mongoose.connect(process.env.TEST_MONGODB_URI, {
-        dbName: 'careerpilot_integration_test',
-      });
-      return;
-    }
-
-    const systemBinary = LOCAL_SYSTEM_MONGOD_PATHS.find((p) => existsSync(p));
-    mongoServer = await MongoMemoryServer.create(
-      systemBinary ? { binary: { systemBinary } } : { binary: { version: '7.0.14' } }
-    );
-    await mongoose.connect(mongoServer.getUri(), { dbName: 'careerpilot_integration_test' });
+    mongoServer = await startTestMongo('careerpilot_integration_test');
   }, 120000);
 
   afterAll(async () => {
-    await mongoose.disconnect();
-    if (mongoServer) {
-      await mongoServer.stop();
-    }
+    await stopTestMongo(mongoServer);
   });
 
   it('registers all 26 collections and creates all indexes cleanly', async () => {

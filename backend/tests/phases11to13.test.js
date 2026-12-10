@@ -1,6 +1,3 @@
-import { existsSync } from 'node:fs';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -22,13 +19,7 @@ import {
 } from '../src/models/index.js';
 import { computeWeightedReadinessFromPillars } from '../src/modules/readiness/readiness.service.js';
 import { runSeed } from '../src/scripts/seed.js';
-
-const LOCAL_SYSTEM_MONGOD_PATHS = [
-  process.env.MONGO_SYSTEM_BINARY,
-  'C:\\Program Files\\MongoDB\\Server\\9.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\8.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\7.0\\bin\\mongod.exe',
-].filter(Boolean);
+import { startTestMongo, stopTestMongo } from './helpers/mongoMemory.js';
 
 const testConfig = parseEnv({
   NODE_ENV: 'test',
@@ -56,11 +47,7 @@ describe('Phases 11, 12 & 13: Roadmaps, CRS, Dashboard, Kanban, Chat, Feedback, 
   let capturedChatContexts;
 
   beforeAll(async () => {
-    const systemBinary = LOCAL_SYSTEM_MONGOD_PATHS.find((p) => existsSync(p));
-    mongoServer = await MongoMemoryServer.create(
-      systemBinary ? { binary: { systemBinary } } : { binary: { version: '7.0.14' } }
-    );
-    await mongoose.connect(mongoServer.getUri(), { dbName: 'careerpilot_phase11_13_test' });
+    mongoServer = await startTestMongo('careerpilot_phase11_13_test');
     await runSeed({ logger: { info: () => {} } });
 
     capturedChatContexts = [];
@@ -106,11 +93,10 @@ describe('Phases 11, 12 & 13: Roadmaps, CRS, Dashboard, Kanban, Chat, Feedback, 
       pythonClient,
       emailClient: { sendMail: vi.fn(async () => ({ delivered: true })) },
     });
-  }, 60000);
+  }, 120000);
 
   afterAll(async () => {
-    await mongoose.disconnect();
-    if (mongoServer) await mongoServer.stop();
+    await stopTestMongo(mongoServer);
   });
 
   beforeEach(async () => {

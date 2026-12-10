@@ -1,6 +1,4 @@
-import { existsSync } from 'node:fs';
 import { Writable } from 'node:stream';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import pino from 'pino';
 import request from 'supertest';
@@ -19,13 +17,7 @@ import {
   User,
 } from '../../src/models/index.js';
 import { runSeed } from '../../src/scripts/seed.js';
-
-const LOCAL_SYSTEM_MONGOD_PATHS = [
-  process.env.MONGO_SYSTEM_BINARY,
-  'C:\\Program Files\\MongoDB\\Server\\9.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\8.0\\bin\\mongod.exe',
-  'C:\\Program Files\\MongoDB\\Server\\7.0\\bin\\mongod.exe',
-].filter(Boolean);
+import { startTestMongo, stopTestMongo } from '../helpers/mongoMemory.js';
 
 const securityConfig = parseEnv({
   NODE_ENV: 'test',
@@ -102,11 +94,7 @@ describe('Phase 14: Backend Security Hardening & Index Regression Suite (TASK-05
   let appUnthrottled;
 
   beforeAll(async () => {
-    const systemBinary = LOCAL_SYSTEM_MONGOD_PATHS.find((p) => existsSync(p));
-    mongoServer = await MongoMemoryServer.create(
-      systemBinary ? { binary: { systemBinary } } : { binary: { version: '7.0.14' } }
-    );
-    await mongoose.connect(mongoServer.getUri(), { dbName: 'careerpilot_security_test' });
+    mongoServer = await startTestMongo('careerpilot_security_test');
     await runSeed({ logger: { info: () => {} } });
 
     // Ensure Mongoose schema indexes are materialized before EXPLAIN query-plan assertions
@@ -141,10 +129,7 @@ describe('Phase 14: Backend Security Hardening & Index Regression Suite (TASK-05
   });
 
   afterAll(async () => {
-    await mongoose.disconnect();
-    if (mongoServer) {
-      await mongoServer.stop();
-    }
+    await stopTestMongo(mongoServer);
   });
 
   it('AC-033: blocks cross-user IDOR attempts across owned resources', async () => {
