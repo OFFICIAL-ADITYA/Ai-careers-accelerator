@@ -11,8 +11,11 @@ import {
 } from 'lucide-react';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
+import { ProgressBar } from '../../components/common/ProgressBar.jsx';
 import { ScoreRing } from '../../components/common/ScoreRing.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
+import { cn } from '../../lib/utils.js';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import {
@@ -135,14 +138,15 @@ export default function AssessmentsPage() {
     const countdown = formatCountdown(activeAttempt.expiresAt, nowMs);
 
     return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-default)] pb-4">
           <div>
             <h1 className="text-xl font-semibold text-[var(--text-primary)]">
               {activeAttempt.title}
             </h1>
             <p className="text-xs text-[var(--text-secondary)]">
-              Question {currentIdx + 1} of {questions.length}
+              Question {currentIdx + 1} of {questions.length} ·{' '}
+              {Object.keys(selectedAnswers).length} answered
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -171,6 +175,37 @@ export default function AssessmentsPage() {
             >
               {submitMutation.isPending ? 'Grading...' : 'Submit Assessment'}
             </Button>
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          <ProgressBar
+            value={Math.round(((currentIdx + 1) / Math.max(1, questions.length)) * 100)}
+            size="sm"
+          />
+          <div className="flex flex-wrap gap-1.5" aria-label="Question navigator">
+            {questions.map((q, idx) => {
+              const isAnswered = selectedAnswers[q.questionId] !== undefined;
+              const isCurrent = idx === currentIdx;
+              return (
+                <button
+                  key={q.questionId}
+                  type="button"
+                  onClick={() => setCurrentIdx(idx)}
+                  aria-label={`Jump to question ${idx + 1}`}
+                  className={cn(
+                    'h-8 min-w-[34px] rounded-[6px] border px-2 font-mono text-xs font-medium cursor-pointer transition-colors',
+                    isCurrent
+                      ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+                      : isAnswered
+                        ? 'border-[var(--success-text)]/40 bg-[var(--success-bg)]/50 text-[var(--success-text)]'
+                        : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+                  )}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -247,14 +282,16 @@ export default function AssessmentsPage() {
   if (submittedResult) {
     return (
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold text-[var(--text-primary)]">
-            Assessment Results & Explanations
-          </h1>
-          <Button type="button" variant="outline" onClick={() => setSubmittedResult(null)}>
-            Back to Catalog
-          </Button>
-        </div>
+        <PageHeader
+          eyebrow="Graded Summary"
+          title="Assessment Results & Explanations"
+          description="Detailed answer key explanations and topic-wise verification outcomes."
+          actions={
+            <Button type="button" variant="outline" onClick={() => setSubmittedResult(null)}>
+              Back to Catalog
+            </Button>
+          }
+        />
 
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-6 p-6">
@@ -326,43 +363,40 @@ export default function AssessmentsPage() {
   // Catalog + History Screen
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Assessment Center
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Complete timed technical and aptitude quizzes to earn Assessment-Verified skill badges
-            and surface weak study topics.
-          </p>
-        </div>
-
-        <div className="inline-flex rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab('catalog')}
-            className={`rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors ${
-              activeTab === 'catalog'
-                ? 'bg-[var(--primary)] text-white'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            Catalog
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('history')}
-            className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors ${
-              activeTab === 'history'
-                ? 'bg-[var(--primary)] text-white'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <History className="h-4 w-4" aria-hidden="true" />
-            Attempt History
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Skill Verification"
+        title="Assessment Center"
+        description="Complete timed technical and aptitude quizzes to earn Assessment-Verified skill badges and surface weak study topics."
+        actions={
+          <div className="inline-flex rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab('catalog')}
+              className={cn(
+                'rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer',
+                activeTab === 'catalog'
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              Catalog
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('history')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer',
+                activeTab === 'history'
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              <History className="h-4 w-4" aria-hidden="true" />
+              Attempt History
+            </button>
+          </div>
+        }
+      />
 
       {activeTab === 'catalog' ? (
         <>

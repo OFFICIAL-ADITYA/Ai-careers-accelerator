@@ -3,6 +3,7 @@ import { Bell, CheckCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
@@ -27,39 +28,35 @@ export function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Notifications
-          </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Updates from async resume analyses, roadmap generation, and application deadlines.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2" role="group" aria-label="Filter notifications">
-          <Button
-            variant={!unreadOnly ? 'primary' : 'outline'}
-            size="sm"
-            onClick={() => {
-              setUnreadOnly(false);
-              setPage(1);
-            }}
-          >
-            All
-          </Button>
-          <Button
-            variant={unreadOnly ? 'primary' : 'outline'}
-            size="sm"
-            onClick={() => {
-              setUnreadOnly(true);
-              setPage(1);
-            }}
-          >
-            Unread
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Activity Feed"
+        title="Notifications"
+        description="Updates from async resume analyses, roadmap generation, and application deadlines."
+        actions={
+          <div className="flex items-center gap-2" role="group" aria-label="Filter notifications">
+            <Button
+              variant={!unreadOnly ? 'primary' : 'outline'}
+              size="sm"
+              onClick={() => {
+                setUnreadOnly(false);
+                setPage(1);
+              }}
+            >
+              All
+            </Button>
+            <Button
+              variant={unreadOnly ? 'primary' : 'outline'}
+              size="sm"
+              onClick={() => {
+                setUnreadOnly(true);
+                setPage(1);
+              }}
+            >
+              Unread
+            </Button>
+          </div>
+        }
+      />
 
       {isLoading ? (
         <div className="space-y-3">

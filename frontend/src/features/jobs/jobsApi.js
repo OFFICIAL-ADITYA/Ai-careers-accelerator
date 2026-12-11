@@ -1,4 +1,4 @@
-import { apiClient } from '../../lib/axios.js';
+import { aiRequestConfig, apiClient } from '../../lib/axios.js';
 
 export async function fetchJobs(params = {}) {
   const response = await apiClient.get('/jobs', { params });
@@ -6,7 +6,7 @@ export async function fetchJobs(params = {}) {
 }
 
 export async function fetchRecommendedJobs(params = {}) {
-  const response = await apiClient.get('/jobs/recommended', { params });
+  const response = await apiClient.get('/jobs/recommended', { ...aiRequestConfig, params });
   return response.data?.data;
 }
 
@@ -16,7 +16,7 @@ export async function fetchSavedJobs() {
 }
 
 export async function fetchJobDetail(jobId) {
-  const response = await apiClient.get(`/jobs/${jobId}`);
+  const response = await apiClient.get(`/jobs/${jobId}`, aiRequestConfig);
   return response.data?.data?.job;
 }
 
@@ -27,5 +27,10 @@ export async function saveJob(jobId) {
 
 export async function unsaveJob(jobId) {
   const response = await apiClient.delete(`/jobs/${jobId}/save`);
+  return response.data?.data;
+}
+
+export async function syncLiveJobs(payload = {}) {
+  const response = await apiClient.post('/jobs/sync', payload, aiRequestConfig);
   return response.data?.data;
 }

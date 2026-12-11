@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import {
@@ -224,7 +225,7 @@ export function ProfileSettingsPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'careerpilot-data-export.json';
+      link.download = 'nextofskill-data-export.json';
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -273,12 +274,11 @@ export function ProfileSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Profile & Settings</h1>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Manage your career profile, appearance, AI privacy consent, and account data.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Account & Privacy"
+        title="Profile & Settings"
+        description="Manage your career profile, appearance, AI privacy consent, and account data."
+      />
 
       <Card>
         <CardHeader>

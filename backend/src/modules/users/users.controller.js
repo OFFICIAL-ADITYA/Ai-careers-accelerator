@@ -35,7 +35,7 @@ export function createUsersController({ usersService, config }) {
 
     exportData: asyncHandler(async (req, res) => {
       const exportPayload = await usersService.exportUserData(req.user.id);
-      res.setHeader('Content-Disposition', 'attachment; filename="careerpilot-data-export.json"');
+      res.setHeader('Content-Disposition', 'attachment; filename="nextofskill-data-export.json"');
       return sendSuccess(res, { data: exportPayload });
     }),
 

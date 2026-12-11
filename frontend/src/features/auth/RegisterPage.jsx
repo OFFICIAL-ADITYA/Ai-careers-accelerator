@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
@@ -19,6 +20,7 @@ const PROFILE_TYPES = [
 export function RegisterPage() {
   const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -50,7 +52,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Create your CareerPilot account"
+      title="Create your NextOfSkill account"
       description="Analyse your resume, close skill gaps, and track job applications in one workspace."
       footer={
         <>
@@ -108,15 +110,30 @@ export function RegisterPage() {
 
         <div className="space-y-1.5">
           <Label htmlFor="register-password">Password</Label>
-          <Input
-            id="register-password"
-            type="password"
-            placeholder="Min 8 chars, upper, lower, number, symbol"
-            autoComplete="new-password"
-            error={errors.password}
-            aria-describedby={errors.password ? 'register-password-error' : undefined}
-            {...register('password')}
-          />
+          <div className="relative">
+            <Input
+              id="register-password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Min 8 chars, upper, lower, number, symbol"
+              autoComplete="new-password"
+              className="pr-10"
+              error={errors.password}
+              aria-describedby={errors.password ? 'register-password-error' : undefined}
+              {...register('password')}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           {errors.password ? (
             <p id="register-password-error" className="text-xs text-[var(--danger-text)]">
               {errors.password.message}

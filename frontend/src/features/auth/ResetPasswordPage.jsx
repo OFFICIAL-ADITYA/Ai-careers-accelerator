@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -14,6 +15,8 @@ export function ResetPasswordPage() {
   const token = searchParams.get('token') || '';
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const {
     register,
@@ -66,12 +69,27 @@ export function ResetPasswordPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="reset-password">New password</Label>
-            <Input
-              id="reset-password"
-              type="password"
-              error={errors.newPassword}
-              {...register('newPassword')}
-            />
+            <div className="relative">
+              <Input
+                id="reset-password"
+                type={showNewPassword ? 'text' : 'password'}
+                className="pr-10"
+                error={errors.newPassword}
+                {...register('newPassword')}
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword((prev) => !prev)}
+                aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                {showNewPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
             {errors.newPassword ? (
               <p className="text-xs text-[var(--danger-text)]">{errors.newPassword.message}</p>
             ) : null}
@@ -79,12 +97,29 @@ export function ResetPasswordPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="reset-confirm">Confirm new password</Label>
-            <Input
-              id="reset-confirm"
-              type="password"
-              error={errors.confirmPassword}
-              {...register('confirmPassword')}
-            />
+            <div className="relative">
+              <Input
+                id="reset-confirm"
+                type={showConfirmPassword ? 'text' : 'password'}
+                className="pr-10"
+                error={errors.confirmPassword}
+                {...register('confirmPassword')}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                aria-label={
+                  showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'
+                }
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                {showConfirmPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
             {errors.confirmPassword ? (
               <p className="text-xs text-[var(--danger-text)]">{errors.confirmPassword.message}</p>
             ) : null}

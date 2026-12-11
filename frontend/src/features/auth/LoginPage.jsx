@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
@@ -18,6 +19,7 @@ export function LoginPage() {
   const [serverError, setServerError] = useState('');
   const [needsVerificationEmail, setNeedsVerificationEmail] = useState('');
   const [resendMessage, setResendMessage] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -65,7 +67,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
-      title="Sign in to CareerPilot AI"
+      title="Sign in to NextOfSkill"
       description="Continue your ATS analysis, skill gaps, and interview preparation."
       footer={
         <>
@@ -132,15 +134,30 @@ export function LoginPage() {
               Forgot password?
             </Link>
           </div>
-          <Input
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="••••••••"
-            error={errors.password}
-            aria-describedby={errors.password ? 'login-password-error' : undefined}
-            {...register('password')}
-          />
+          <div className="relative">
+            <Input
+              id="login-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              className="pr-10"
+              error={errors.password}
+              aria-describedby={errors.password ? 'login-password-error' : undefined}
+              {...register('password')}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           {errors.password ? (
             <p id="login-password-error" className="text-xs text-[var(--danger-text)]">
               {errors.password.message}

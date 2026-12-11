@@ -38,5 +38,10 @@ export function createJobsController({ jobsService }) {
       const data = await jobsService.unsaveJob(req.user.id, req.params.id);
       return sendSuccess(res, { message: 'Bookmark removed', data });
     }),
+
+    sync: asyncHandler(async (req, res) => {
+      const data = await jobsService.syncAuthorizedJobs(req.validated?.body || req.body || {});
+      return sendSuccess(res, { message: 'Authorized job feed synchronized', data });
+    }),
   };
 }

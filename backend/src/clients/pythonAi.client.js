@@ -1,17 +1,23 @@
 import axios from 'axios';
 import { Errors } from '../utils/AppError.js';
 
-function isTransientError(error) {
+function isPreExecutionTransientError(error) {
   const status = error?.response?.status;
-  if (status && [502, 503, 504].includes(status)) {
+  if (status && [502, 503].includes(status)) {
     return true;
   }
-  return ['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'ECONNABORTED'].includes(error?.code);
+  return ['ECONNRESET', 'ECONNREFUSED'].includes(error?.code);
 }
 
 /**
  * Creates an authenticated internal HTTP client for Python FastAPI (`/internal/v1/*`).
  * Always attaches `X-Internal-Token` and propagates `X-Request-Id`.
+ *
+ * Timeout & Retry Policy (Issue 3):
+ * - Default request timeout (`45000ms`) exceeds Python's bounded LLM execution budget (~38s).
+ * - Timeouts (`ECONNABORTED`, `ETIMEDOUT`, `504`) are NEVER retried to prevent duplicate AI calls.
+ * - LLM-generating endpoints disable retries at the gateway layer because Python `LLMProvider`
+ *   already executes bounded repair/transient retries inside its wall-clock budget.
  */
 export function createPythonAiClient({ baseURL, internalToken, timeoutMs = 45000, adapter } = {}) {
   const client = axios.create({
@@ -24,7 +30,7 @@ export function createPythonAiClient({ baseURL, internalToken, timeoutMs = 45000
     },
   });
 
-  async function postInternal(path, payload, { requestId, timeout } = {}) {
+  async function postInternal(path, payload, { requestId, timeout, retryOnTransient = true } = {}) {
     const config = {
       ...(timeout ? { timeout } : {}),
       headers: {
@@ -37,7 +43,7 @@ export function createPythonAiClient({ baseURL, internalToken, timeoutMs = 45000
       const response = await client.post(path, payload, config);
       return response.data;
     } catch (error) {
-      if (isTransientError(error)) {
+      if (retryOnTransient && isPreExecutionTransientError(error)) {
         try {
           const retryResponse = await client.post(path, payload, config);
           return retryResponse.data;
@@ -70,22 +76,57 @@ export function createPythonAiClient({ baseURL, internalToken, timeoutMs = 45000
     },
 
     parseResume: (payload, opts) =>
-      postInternal('/internal/v1/resume/parse', payload, { timeout: 15000, ...opts }),
-    analyzeResume: (payload, opts) => postInternal('/internal/v1/resume/analyze', payload, opts),
+      postInternal('/internal/v1/resume/parse', payload, {
+        timeout: 15000,
+        retryOnTransient: true,
+        ...opts,
+      }),
+    analyzeResume: (payload, opts) =>
+      postInternal('/internal/v1/resume/analyze', payload, {
+        retryOnTransient: false,
+        ...opts,
+      }),
     analyzeSkillGaps: (payload, opts) =>
-      postInternal('/internal/v1/skills/gap-analysis', payload, opts),
+      postInternal('/internal/v1/skills/gap-analysis', payload, {
+        retryOnTransient: false,
+        ...opts,
+      }),
     matchJobs: (payload, opts) =>
-      postInternal('/internal/v1/jobs/match', payload, { timeout: 15000, ...opts }),
+      postInternal('/internal/v1/jobs/match', payload, {
+        timeout: 15000,
+        retryOnTransient: true,
+        ...opts,
+      }),
     generateInterview: (payload, opts) =>
-      postInternal('/internal/v1/interviews/generate', payload, opts),
+      postInternal('/internal/v1/interviews/generate', payload, {
+        retryOnTransient: false,
+        ...opts,
+      }),
     evaluateInterview: (payload, opts) =>
-      postInternal('/internal/v1/interviews/evaluate', payload, opts),
+      postInternal('/internal/v1/interviews/evaluate', payload, {
+        retryOnTransient: false,
+        ...opts,
+      }),
     generateAssessment: (payload, opts) =>
-      postInternal('/internal/v1/assessments/generate', payload, opts),
+      postInternal('/internal/v1/assessments/generate', payload, {
+        retryOnTransient: false,
+        ...opts,
+      }),
     evaluateAssessment: (payload, opts) =>
-      postInternal('/internal/v1/assessments/evaluate', payload, opts),
+      postInternal('/internal/v1/assessments/evaluate', payload, {
+        timeout: 15000,
+        retryOnTransient: true,
+        ...opts,
+      }),
     generateRoadmap: (payload, opts) =>
-      postInternal('/internal/v1/roadmaps/generate', payload, opts),
-    respondChat: (payload, opts) => postInternal('/internal/v1/chat/respond', payload, opts),
+      postInternal('/internal/v1/roadmaps/generate', payload, {
+        retryOnTransient: false,
+        ...opts,
+      }),
+    respondChat: (payload, opts) =>
+      postInternal('/internal/v1/chat/respond', payload, {
+        retryOnTransient: false,
+        ...opts,
+      }),
   };
 }

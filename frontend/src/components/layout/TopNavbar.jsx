@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Bot, LogOut, Menu, Moon, Settings, Sun, User } from 'lucide-react';
+import { Bot, ChevronRight, LogOut, Menu, Moon, Settings, Sun, User } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { logoutUser } from '../../features/auth/authApi.js';
 import {
   clearAuth,
@@ -12,6 +12,7 @@ import { NotificationBell } from '../../features/notifications/NotificationBell.
 import { setAiDrawerOpen } from '../../features/ui/uiSlice.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import { Button } from '../ui/button.jsx';
+import { ADMIN_SECTION, SIDEBAR_SECTIONS } from './navigationConfig.js';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,13 +22,30 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu.jsx';
 
+function resolveBreadcrumb(pathname) {
+  const allSections = [...SIDEBAR_SECTIONS, ADMIN_SECTION];
+  for (const section of allSections) {
+    for (const item of section.items) {
+      if (pathname === item.to || (item.to !== '/admin' && pathname.startsWith(`${item.to}/`))) {
+        return { section: section.label, page: item.label };
+      }
+    }
+  }
+  if (pathname.startsWith('/notifications')) {
+    return { section: 'Account', page: 'Notifications' };
+  }
+  return { section: 'Workspace', page: 'NextOfSkill Workbench' };
+}
+
 export function TopNavbar({ onOpenMobileMenu }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const user = useSelector(selectCurrentUser);
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { isDark, toggleTheme } = useTheme();
+  const crumb = resolveBreadcrumb(location.pathname);
 
   const initials = (user?.fullName || user?.email || 'CP')
     .split(' ')
@@ -49,7 +67,7 @@ export function TopNavbar({ onOpenMobileMenu }) {
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-4 sm:px-6">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <Button
           variant="ghost"
           size="icon"
@@ -59,9 +77,19 @@ export function TopNavbar({ onOpenMobileMenu }) {
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </Button>
-        <span className="text-sm font-medium text-[var(--text-secondary)]">
-          CareerPilot AI Workbench
-        </span>
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+          <Link
+            to="/dashboard"
+            className="hidden font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] sm:inline"
+          >
+            Workspace
+          </Link>
+          <ChevronRight
+            className="hidden h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] sm:inline"
+            aria-hidden="true"
+          />
+          <span className="truncate font-semibold text-[var(--text-primary)]">{crumb.page}</span>
+        </nav>
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2">
@@ -111,7 +139,7 @@ export function TopNavbar({ onOpenMobileMenu }) {
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>
               <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                {user?.fullName || 'CareerPilot User'}
+                {user?.fullName || 'NextOfSkill User'}
               </div>
               {user?.email ? (
                 <div className="truncate text-[11px] font-normal text-[var(--text-secondary)]">

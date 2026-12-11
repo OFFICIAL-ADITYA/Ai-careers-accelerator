@@ -19,16 +19,21 @@ services:
       - careerpilot-net
 
   minio:
-    image: minio/minio:latest
+    image: pgsty/minio:latest
     container_name: careerpilot-minio
     restart: unless-stopped
-    command: server /data --console-address ":9001"
     ports:
       - '9000:9000'
       - '9001:9001'
-    environment:
-      MINIO_ROOT_USER: ${STORAGE_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${STORAGE_SECRET_KEY:-minioadmin}
+    env_file:
+      - ./backend/.env
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export MINIO_ROOT_USER="$${STORAGE_ACCESS_KEY:-minioadmin}"
+        export MINIO_ROOT_PASSWORD="$${STORAGE_SECRET_KEY:-minioadmin}"
+        exec /usr/bin/docker-entrypoint.sh minio server /data --console-address ":9001"
     volumes:
       - minio_data:/data
     healthcheck:
@@ -41,15 +46,19 @@ services:
       - careerpilot-net
 
   minio-init:
-    image: minio/mc:latest
+    image: pgsty/mc:latest
     container_name: careerpilot-minio-init
     depends_on:
       minio:
         condition: service_healthy
+    env_file:
+      - ./backend/.env
     entrypoint: >
       /bin/sh -c "
-      mc alias set local http://minio:9000 $${STORAGE_ACCESS_KEY:-minioadmin} $${STORAGE_SECRET_KEY:-minioadmin} &&
-      mc mb --ignore-existing local/$${STORAGE_BUCKET:-careerpilot-resumes-dev} &&
+      mc alias set local http://minio:9000 \"$${STORAGE_ACCESS_KEY:-minioadmin}\" \"$${STORAGE_SECRET_KEY:-minioadmin}\" &&
+      mc mb --ignore-existing local/\"$${STORAGE_BUCKET:-careerpilot-resumes-dev}\" &&
+      mc anonymous set none local/\"$${STORAGE_BUCKET:-careerpilot-resumes-dev}\" &&
+      echo 'MinIO private bucket initialized' &&
       exit 0;
       "
     restart: 'no'
@@ -80,11 +89,9 @@ services:
     container_name: careerpilot-python
     restart: unless-stopped
     env_file:
-      - ./python/.env.example
+      - ./python/.env
     environment:
-      ENVIRONMENT: ${ENVIRONMENT:-development}
       PYTHON_SERVICE_PORT: 8000
-      PYTHON_SERVICE_TOKEN: ${PYTHON_SERVICE_TOKEN:-dev_only_replace_with_min_32_char_internal_token}
     expose:
       - '8000'
     healthcheck:
@@ -121,13 +128,11 @@ services:
     ports:
       - '5000:5000'
     env_file:
-      - ./backend/.env.example
+      - ./backend/.env
     environment:
-      NODE_ENV: ${NODE_ENV:-development}
       PORT: 5000
-      MONGODB_URI: mongodb://mongodb:27017/${MONGODB_DB_NAME:-careerpilot_dev}
+      MONGODB_URI: mongodb://mongodb:27017/careerpilot_dev
       PYTHON_SERVICE_URL: http://python:8000
-      PYTHON_SERVICE_TOKEN: ${PYTHON_SERVICE_TOKEN:-dev_only_replace_with_min_32_char_internal_token}
       STORAGE_ENDPOINT: http://minio:9000
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
@@ -161,9 +166,7 @@ services:
     ports:
       - '5173:5173'
     env_file:
-      - ./frontend/.env.example
-    environment:
-      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5000/api/v1}
+      - ./frontend/.env
     volumes:
       - ./frontend/src:/app/src
       - ./frontend/index.html:/app/index.html

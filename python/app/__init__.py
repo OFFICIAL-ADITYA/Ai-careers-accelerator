@@ -1,1 +1,1 @@
-"""CareerPilot AI Python microservice package."""
+"""NextOfSkill Python microservice package."""

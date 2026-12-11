@@ -1,4 +1,6 @@
+import { ProgressBar } from '../../components/common/ProgressBar.jsx';
 import { ScoreRing } from '../../components/common/ScoreRing.jsx';
+import SpotlightCard from '../../components/react-bits/SpotlightCard.jsx';
 import { Badge } from '../../components/ui/badge.jsx';
 import {
   Card,
@@ -7,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '../../components/ui/card.jsx';
+import { useTheme } from '../../hooks/useTheme.js';
 
 const PILLAR_META = [
   { key: 'ats', label: 'ATS Resume Compatibility', weightPct: '25%' },
@@ -17,6 +20,7 @@ const PILLAR_META = [
 ];
 
 export function ReadinessBreakdown({ readiness }) {
+  const { isDark } = useTheme();
   const pillars = readiness?.pillars || {};
   const isComplete = readiness?.readinessStatus === 'complete';
 
@@ -38,31 +42,40 @@ export function ReadinessBreakdown({ readiness }) {
       </CardHeader>
 
       <CardContent className="grid gap-6 md:grid-cols-12">
-        <div className="flex flex-col items-center justify-center rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-elevated)]/40 p-5 md:col-span-4">
-          <ScoreRing score={readiness?.readinessScore} label="Readiness Index" size={116} />
-          <p className="mt-2 text-center text-xs text-[var(--text-secondary)]">
+        <SpotlightCard
+          theme={isDark ? 'dark' : 'light'}
+          spotlightColor={isDark ? 'rgba(129, 140, 248, 0.22)' : 'rgba(79, 70, 229, 0.12)'}
+          borderGlow={0.35}
+          className="flex flex-col items-center justify-center rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-elevated)]/45 p-5 md:col-span-4"
+        >
+          <ScoreRing score={readiness?.readinessScore} label="Readiness Index" size={124} />
+          <p className="mt-3 text-center text-xs text-[var(--text-secondary)]">
             {readiness?.evaluatedWeightSum
               ? `Calculated from ${Math.round(readiness.evaluatedWeightSum * 100)}% evaluated weights`
               : 'Complete at least one pillar to compute provisional score'}
           </p>
-        </div>
+        </SpotlightCard>
 
         <div className="space-y-3 md:col-span-8">
           {PILLAR_META.map(({ key, label, weightPct }) => {
             const p = pillars[key] || { evaluated: false, score: null };
             const isEvaluated = Boolean(p.evaluated && p.score !== null);
+            const tone = p.score >= 80 ? 'success' : p.score >= 55 ? 'primary' : 'warning';
 
             return (
               <div
                 key={key}
-                className="space-y-1.5 rounded-[8px] border border-[var(--border-default)] px-3.5 py-2.5"
+                className="space-y-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2.5"
               >
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-medium text-[var(--text-primary)]">
-                    {label} <span className="text-xs text-[var(--text-muted)]">({weightPct})</span>
+                    {label}{' '}
+                    <span className="text-xs font-normal text-[var(--text-muted)]">
+                      ({weightPct})
+                    </span>
                   </span>
                   {isEvaluated ? (
-                    <span className="font-mono font-semibold text-[var(--text-primary)]">
+                    <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
                       {p.score} / 100
                     </span>
                   ) : (
@@ -70,14 +83,7 @@ export function ReadinessBreakdown({ readiness }) {
                   )}
                 </div>
 
-                {isEvaluated ? (
-                  <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--primary)]"
-                      style={{ width: `${Math.min(100, Math.max(0, p.score))}%` }}
-                    />
-                  </div>
-                ) : null}
+                {isEvaluated ? <ProgressBar value={p.score} tone={tone} size="sm" /> : null}
               </div>
             );
           })}

@@ -32,7 +32,7 @@ async function bootstrap() {
   });
 
   const server = app.listen(config.PORT, () => {
-    logger.info({ port: config.PORT, env: config.NODE_ENV }, 'CareerPilot API Gateway listening');
+    logger.info({ port: config.PORT, env: config.NODE_ENV }, 'NextOfSkill API Gateway listening');
   });
 
   const shutdown = async (signal) => {
@@ -49,6 +49,6 @@ async function bootstrap() {
 
 bootstrap().catch((err) => {
   // eslint-disable-next-line no-console
-  console.error('Failed to bootstrap CareerPilot API Gateway:', err);
+  console.error('Failed to bootstrap NextOfSkill API Gateway:', err);
   process.exit(1);
 });

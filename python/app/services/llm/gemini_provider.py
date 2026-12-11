@@ -21,9 +21,9 @@ class GeminiProvider(LLMProvider):
         self,
         *,
         api_key: str,
-        model: str = "gemini-2.5-flash",
-        timeout_seconds: int = 25,
-        max_retries: int = 2,
+        model: str = "gemini-3.5-flash-lite",
+        timeout_seconds: int = 18,
+        max_retries: int = 1,
         client: Any = None,
     ) -> None:
         super().__init__(model=model, timeout_seconds=timeout_seconds, max_retries=max_retries)

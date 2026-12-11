@@ -3,10 +3,10 @@ import swaggerUi from 'swagger-ui-express';
 export const openApiSpec = {
   openapi: '3.0.3',
   info: {
-    title: 'CareerPilot AI API Gateway',
+    title: 'NextOfSkill API Gateway',
     version: '1.0.0',
     description:
-      'REST API contract for CareerPilot AI (MERN Gateway + stateless Python FastAPI AI microservice).',
+      'REST API contract for NextOfSkill (MERN Gateway + stateless Python FastAPI AI microservice).',
   },
   servers: [{ url: '/api/v1', description: 'API v1 Base Path' }],
   components: {

@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -52,13 +53,15 @@ def test_settings_rejects_placeholder_and_missing_ai_key_in_production() -> None
         )
 
 
-def test_python_subprocess_crashes_on_missing_token() -> None:
+def test_python_subprocess_crashes_on_missing_token(tmp_path: Path) -> None:
     """Verify real subprocess startup fails fast with non-zero exit when token is absent."""
     env = os.environ.copy()
     env.pop("PYTHON_SERVICE_TOKEN", None)
     env["ENVIRONMENT"] = "test"
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1])
     result = subprocess.run(
         [sys.executable, "-c", "from app.core.config import load_settings; load_settings()"],
+        cwd=str(tmp_path),
         env=env,
         capture_output=True,
         text=True,

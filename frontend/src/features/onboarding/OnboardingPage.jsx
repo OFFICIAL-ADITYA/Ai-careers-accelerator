@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { Check, Sparkles } from 'lucide-react';
+import { Check, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { ProgressBar } from '../../components/common/ProgressBar.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
+import { useTheme } from '../../hooks/useTheme.js';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import {
@@ -33,6 +35,7 @@ const EXPERIENCE_LEVELS = [
 export function OnboardingPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { isDark, toggleTheme } = useTheme();
   const user = useSelector(selectCurrentUser);
 
   const [step, setStep] = useState(1);
@@ -114,17 +117,78 @@ export function OnboardingPage() {
     }
   };
 
+  const stepLabels = ['Target Role', 'Experience & Modes', 'Study Plan'];
+
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] px-4 py-10 text-[var(--text-primary)]">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[var(--primary)] text-white">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span>CareerPilot AI Setup</span>
+          <Link to="/" className="inline-flex items-center rounded-[8px]">
+            <img
+              src={isDark ? '/nextofskill-logo-dark.png' : '/nextofskill-logo-light.png'}
+              alt="NextOfSkill — Your Skills. Your Future."
+              className="h-8 w-auto object-contain"
+            />
+          </Link>
+          <div className="flex items-center gap-2">
+            <Badge variant="accent">Step {step} of 3</Badge>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </Button>
           </div>
-          <Badge variant="accent">Step {step} of 3</Badge>
+        </div>
+
+        <div className="space-y-3 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)]">
+          <div className="grid grid-cols-3 gap-2 text-xs">
+            {stepLabels.map((title, idx) => {
+              const num = idx + 1;
+              const isDone = step > num;
+              const isCurrent = step === num;
+              return (
+                <div
+                  key={title}
+                  className={cn(
+                    'flex items-center gap-2 rounded-[8px] px-2.5 py-1.5 font-medium transition-colors',
+                    isCurrent
+                      ? 'bg-[var(--accent-soft)] text-[var(--primary-text)]'
+                      : isDone
+                        ? 'text-[var(--success-text)]'
+                        : 'text-[var(--text-muted)]'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
+                      isCurrent
+                        ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                        : isDone
+                          ? 'bg-[var(--success-bg)] text-[var(--success-text)]'
+                          : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
+                    )}
+                  >
+                    {isDone ? <Check className="h-3 w-3" aria-hidden="true" /> : num}
+                  </span>
+                  <span className="truncate">{title}</span>
+                </div>
+              );
+            })}
+          </div>
+          <ProgressBar
+            value={Math.round((step / 3) * 100)}
+            tone="primary"
+            size="sm"
+            aria-label={`Onboarding progress: step ${step} of 3`}
+          />
         </div>
 
         <Card>
@@ -293,7 +357,7 @@ export function OnboardingPage() {
                         className="mt-1"
                       />
                       <span>
-                        Allow CareerPilot AI to use my non-PII skill gaps, ATS diagnostics, and
+                        Allow NextOfSkill to use my non-PII skill gaps, ATS diagnostics, and
                         assessment metrics to personalize roadmaps and career assistant answers.
                       </span>
                     </label>

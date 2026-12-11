@@ -14,8 +14,12 @@ import {
 } from 'lucide-react';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
+import { ProgressBar } from '../../components/common/ProgressBar.jsx';
 import { ScoreRing } from '../../components/common/ScoreRing.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
+import { useToast } from '../../components/common/ToastContext.jsx';
+import SpotlightCard from '../../components/react-bits/SpotlightCard.jsx';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import {
@@ -27,6 +31,8 @@ import {
 } from '../../components/ui/card.jsx';
 import { Input } from '../../components/ui/input.jsx';
 import { Label } from '../../components/ui/label.jsx';
+import { useTheme } from '../../hooks/useTheme.js';
+import { cn } from '../../lib/utils.js';
 import { fetchCareerRoles } from '../onboarding/onboardingApi.js';
 import {
   compareResumes,
@@ -65,6 +71,8 @@ function validateClientFile(file) {
 
 export default function ResumesPage() {
   const queryClient = useQueryClient();
+  const { isDark } = useTheme();
+  const { toast } = useToast();
   const [explicitResumeId, setExplicitResumeId] = useState(null);
   const [activeTab, setActiveTab] = useState('report');
 
@@ -124,6 +132,11 @@ export default function ResumesPage() {
       setFileError('');
       setExplicitResumeId(data.resumeId);
       setActiveTab('report');
+      toast({
+        title: 'Resume queued for analysis',
+        description: 'Parsing sections and running deterministic 5-pillar ATS scoring.',
+        variant: 'info',
+      });
       queryClient.invalidateQueries({ queryKey: ['resumes'] });
       queryClient.invalidateQueries({ queryKey: ['resume-analysis', data.resumeId] });
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
@@ -152,6 +165,7 @@ export default function ResumesPage() {
       if (explicitResumeId === deletedId) {
         setExplicitResumeId(null);
       }
+      toast({ title: 'Resume deleted', variant: 'success' });
       queryClient.invalidateQueries({ queryKey: ['resumes'] });
     },
   });
@@ -194,43 +208,40 @@ export default function ResumesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Resumes & ATS Analyzer
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Upload PDF or DOCX versions to run deterministic ATS diagnostics, extract normalized
-            skills, and compare improvements across iterations.
-          </p>
-        </div>
-
-        <div className="inline-flex rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab('report')}
-            className={`rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors ${
-              activeTab === 'report'
-                ? 'bg-[var(--primary)] text-white'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            ATS Report
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('compare')}
-            className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors ${
-              activeTab === 'compare'
-                ? 'bg-[var(--primary)] text-white'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <GitCompare className="h-4 w-4" aria-hidden="true" />
-            Compare Versions
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="ATS Intelligence"
+        title="Resumes & ATS Analyzer"
+        description="Upload PDF or DOCX versions to run deterministic ATS diagnostics, extract normalized skills, and compare improvements across iterations."
+        actions={
+          <div className="inline-flex rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab('report')}
+              className={cn(
+                'rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer',
+                activeTab === 'report'
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              ATS Report
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('compare')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer',
+                activeTab === 'compare'
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              <GitCompare className="h-4 w-4" aria-hidden="true" />
+              Compare Versions
+            </button>
+          </div>
+        }
+      />
 
       {/* Upload & Job Context Card */}
       <Card>
@@ -259,17 +270,23 @@ export default function ResumesPage() {
                   handlePickFile(e.dataTransfer.files[0]);
                 }
               }}
-              className={`flex flex-col items-center justify-center rounded-[12px] border-2 border-dashed p-6 text-center transition-colors ${
+              className={cn(
+                'flex flex-col items-center justify-center rounded-[12px] border-2 border-dashed p-6 text-center transition-all',
                 dragActive
-                  ? 'border-[var(--primary)] bg-[var(--accent-soft)]'
-                  : 'border-[var(--border-default)] bg-[var(--bg-elevated)]/40'
-              }`}
+                  ? 'border-[var(--primary)] bg-[var(--accent-soft)] ring-2 ring-[var(--primary)]/20'
+                  : 'border-[var(--border-default)] bg-[var(--bg-elevated)]/40 hover:border-[var(--primary)]/40'
+              )}
             >
-              <FileText className="mb-2 h-7 w-7 text-[var(--primary)]" aria-hidden="true" />
+              <div className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--accent-soft)] text-[var(--primary-text)]">
+                <FileText className="h-5 w-5" aria-hidden="true" />
+              </div>
               <p className="text-sm font-medium text-[var(--text-primary)]">
                 {selectedFile
                   ? `Selected: ${selectedFile.name} (${Math.round(selectedFile.size / 1024)} KB)`
                   : 'Drag and drop your PDF/DOCX resume here, or browse'}
+              </p>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                Supported formats: PDF, DOCX · Maximum file size: 5 MB
               </p>
               <Label
                 htmlFor="resume-file-input"
@@ -605,14 +622,19 @@ export default function ResumesPage() {
               />
             ) : analysis ? (
               <>
-                <Card>
-                  <CardContent className="space-y-5 p-6">
+                <SpotlightCard
+                  theme={isDark ? 'dark' : 'light'}
+                  spotlightColor={isDark ? 'rgba(129, 140, 248, 0.22)' : 'rgba(79, 70, 229, 0.12)'}
+                  borderGlow={0.35}
+                  className="rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)]"
+                >
+                  <div className="space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div className="flex items-center gap-5">
                         <ScoreRing
                           score={analysis.estimatedAtsScore}
                           label="Estimated ATS"
-                          size={104}
+                          size={108}
                         />
                         <div>
                           <Badge
@@ -635,8 +657,9 @@ export default function ResumesPage() {
                     <div className="space-y-3">
                       {DIMENSION_LABELS.map(({ key, label, weightText }) => {
                         const score = analysis.scoreBreakdown?.[key]?.score ?? 0;
+                        const tone = score >= 80 ? 'success' : score >= 55 ? 'primary' : 'warning';
                         return (
-                          <div key={key} className="space-y-1">
+                          <div key={key} className="space-y-1.5">
                             <div className="flex items-center justify-between text-sm">
                               <span className="font-medium text-[var(--text-primary)]">
                                 {label}{' '}
@@ -644,22 +667,17 @@ export default function ResumesPage() {
                                   ({weightText} weight)
                                 </span>
                               </span>
-                              <span className="font-mono font-semibold text-[var(--text-primary)]">
+                              <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
                                 {score}/100
                               </span>
                             </div>
-                            <div className="h-2 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                              <div
-                                className="h-full rounded-full bg-[var(--primary)] transition-all"
-                                style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
-                              />
-                            </div>
+                            <ProgressBar value={score} tone={tone} size="md" />
                           </div>
                         );
                       })}
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </SpotlightCard>
 
                 {/* Keywords & Formatting Diagnostics */}
                 <div className="grid gap-6 md:grid-cols-2">

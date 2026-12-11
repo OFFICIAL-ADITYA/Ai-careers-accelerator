@@ -50,20 +50,19 @@ export function NotificationBell({ enabled = true }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative"
-          aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
-        >
+        <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" aria-hidden="true" />
+          <span className="sr-only">Notifications</span>
           {unreadCount > 0 ? (
-            <span
-              data-testid="notification-unread-badge"
-              className="font-mono tabular-nums absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[10px] font-semibold text-white"
-            >
-              {unreadCount > 9 ? '9+' : unreadCount}
-            </span>
+            <>
+              <span
+                data-testid="notification-unread-badge"
+                className="font-mono tabular-nums absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[10px] font-semibold text-[var(--primary-foreground)]"
+              >
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+              <span className="sr-only"> unread</span>
+            </>
           ) : null}
         </Button>
       </DropdownMenuTrigger>

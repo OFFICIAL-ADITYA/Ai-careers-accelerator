@@ -22,8 +22,11 @@ import {
 } from 'recharts';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
 import { ScoreRing } from '../../components/common/ScoreRing.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
+import AnimatedList from '../../components/react-bits/AnimatedList.jsx';
+import SpotlightCard from '../../components/react-bits/SpotlightCard.jsx';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import {
@@ -35,6 +38,7 @@ import {
 } from '../../components/ui/card.jsx';
 import { Input } from '../../components/ui/input.jsx';
 import { Label } from '../../components/ui/label.jsx';
+import { useTheme } from '../../hooks/useTheme.js';
 import { fetchMyProfile } from '../profile/profileApi.js';
 import {
   deleteMySkill,
@@ -55,6 +59,7 @@ const PROVENANCE_CONFIG = {
 export default function SkillsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { isDark } = useTheme();
 
   const [explicitRoleId, setExplicitRoleId] = useState('');
   const [skillFilter, setSkillFilter] = useState('');
@@ -153,52 +158,47 @@ export default function SkillsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Skill Gap Analyzer
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Compare verified, resume-extracted, and self-reported skills against target career role
-            requirements.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-[220px]">
-            <Label htmlFor="target-role-switcher" className="sr-only">
-              Target Career Role
-            </Label>
-            <select
-              id="target-role-switcher"
-              aria-label="Target Career Role"
-              value={activeRoleId}
-              onChange={(e) => setExplicitRoleId(e.target.value)}
-              className="h-10 w-full rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
+      <PageHeader
+        eyebrow="Skill Intelligence"
+        title="Skill Gap Analyzer"
+        description="Compare verified, resume-extracted, and self-reported skills against target career role requirements."
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-[220px]">
+              <Label htmlFor="target-role-switcher" className="sr-only">
+                Target Career Role
+              </Label>
+              <select
+                id="target-role-switcher"
+                aria-label="Target Career Role"
+                value={activeRoleId}
+                onChange={(e) => setExplicitRoleId(e.target.value)}
+                className="h-10 w-full rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
+              >
+                {roles.map((role) => {
+                  const roleId = role._id || role.id;
+                  return (
+                    <option key={roleId} value={roleId}>
+                      {role.title}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+            <Button
+              type="button"
+              disabled={!activeRoleId || runGapMutation.isPending}
+              onClick={() => runGapMutation.mutate(activeRoleId)}
             >
-              {roles.map((role) => {
-                const roleId = role._id || role.id;
-                return (
-                  <option key={roleId} value={roleId}>
-                    {role.title}
-                  </option>
-                );
-              })}
-            </select>
+              <RefreshCw
+                className={`mr-2 h-4 w-4 ${runGapMutation.isPending ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              {runGapMutation.isPending ? 'Computing...' : 'Recalculate Gaps'}
+            </Button>
           </div>
-          <Button
-            type="button"
-            disabled={!activeRoleId || runGapMutation.isPending}
-            onClick={() => runGapMutation.mutate(activeRoleId)}
-          >
-            <RefreshCw
-              className={`mr-2 h-4 w-4 ${runGapMutation.isPending ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            {runGapMutation.isPending ? 'Computing...' : 'Recalculate Gaps'}
-          </Button>
-        </div>
-      </div>
+        }
+      />
 
       {gapQuery.isLoading || rolesQuery.isLoading ? (
         <SkeletonCard lines={5} />
@@ -234,14 +234,21 @@ export default function SkillsPage() {
             </div>
           ) : (
             <div className="grid gap-6 lg:grid-cols-12">
-              <Card className="lg:col-span-4">
-                <CardHeader>
-                  <CardTitle className="text-base">
+              <SpotlightCard
+                theme={isDark ? 'dark' : 'light'}
+                spotlightColor={isDark ? 'rgba(129, 140, 248, 0.2)' : 'rgba(79, 70, 229, 0.12)'}
+                borderGlow={0.3}
+                className="flex flex-col justify-between rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] lg:col-span-4"
+              >
+                <div className="space-y-1.5">
+                  <h2 className="text-base font-semibold leading-snug tracking-tight text-[var(--text-primary)]">
                     {gapData?.careerRole?.title || 'Target Role'} Compatibility
-                  </CardTitle>
-                  <CardDescription>{gapData?.careerRole?.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col items-center justify-center gap-4 pb-6">
+                  </h2>
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {gapData?.careerRole?.description}
+                  </p>
+                </div>
+                <div className="mt-4 flex flex-col items-center justify-center gap-4">
                   <ScoreRing
                     score={gapData?.compatibilityPercent ?? 0}
                     label="Role Compatibility (%)"
@@ -267,8 +274,8 @@ export default function SkillsPage() {
                       <p className="text-[var(--text-secondary)]">Optional Gaps</p>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </SpotlightCard>
 
               <Card className="lg:col-span-8">
                 <CardHeader>
@@ -296,8 +303,8 @@ export default function SkillsPage() {
                           <Radar
                             name="Target Level"
                             dataKey="targetLevel"
-                            stroke="#6366f1"
-                            fill="#6366f1"
+                            stroke="#0284c7"
+                            fill="#0284c7"
                             fillOpacity={0.15}
                           />
                           <Radar
@@ -343,27 +350,39 @@ export default function SkillsPage() {
                         <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--danger-text)]">
                           Mandatory Gaps ({gapData.missingMandatorySkills.length})
                         </h3>
-                        {gapData.missingMandatorySkills.map((gap) => (
-                          <div
-                            key={gap.skillId}
-                            className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--border-default)] p-3"
-                          >
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <Badge variant="danger">#{gap.priorityRank} Mandatory</Badge>
-                                <span className="font-medium text-[var(--text-primary)]">
-                                  {gap.canonicalName}
-                                </span>
+                        <AnimatedList
+                          items={gapData.missingMandatorySkills}
+                          ariaLabel="Prioritized mandatory skill gaps"
+                          theme={isDark ? 'dark' : 'light'}
+                          frame={false}
+                          width="100%"
+                          showGradients={false}
+                          showScrollbar={false}
+                          maxHeight={420}
+                          itemClassName="!p-0 !bg-transparent !border-0"
+                          onSelect={() => navigate('/assessments')}
+                          renderItem={(gap) => (
+                            <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-3">
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <Badge variant="danger">#{gap.priorityRank} Mandatory</Badge>
+                                  <span className="font-medium text-[var(--text-primary)]">
+                                    {gap.canonicalName}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                                  Level {gap.userLevel ?? 0} / Target {gap.targetLevel ?? 3}
+                                  {gap.recommendedResources?.[0]?.searchQuery
+                                    ? ` · Study query: "${gap.recommendedResources[0].searchQuery}"`
+                                    : ''}
+                                </p>
                               </div>
-                              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                                Level {gap.userLevel ?? 0} / Target {gap.targetLevel ?? 3}
-                                {gap.recommendedResources?.[0]?.searchQuery
-                                  ? ` · Study query: "${gap.recommendedResources[0].searchQuery}"`
-                                  : ''}
-                              </p>
+                              <span className="text-xs font-medium text-[var(--primary-text)]">
+                                Practice Assessment &rarr;
+                              </span>
                             </div>
-                          </div>
-                        ))}
+                          )}
+                        />
                       </div>
                     ) : null}
 

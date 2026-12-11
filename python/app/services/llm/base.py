@@ -39,8 +39,8 @@ class LLMProvider(ABC):
         self,
         *,
         model: str,
-        timeout_seconds: int = 25,
-        max_retries: int = 2,
+        timeout_seconds: int = 18,
+        max_retries: int = 1,
     ) -> None:
         self.model = model
         self.timeout_seconds = timeout_seconds
@@ -70,10 +70,19 @@ class LLMProvider(ABC):
         total_prompt_tokens = 0
         total_completion_tokens = 0
         started = time.perf_counter()
+        total_budget_seconds = float(self.timeout_seconds * (self.max_retries + 1) + 2.0)
+        deadline = started + total_budget_seconds
         last_error: Exception | None = None
         prompt_to_send = user_prompt
 
         for attempt in range(self.max_retries + 1):
+            remaining_seconds = deadline - time.perf_counter()
+            if remaining_seconds <= 0.5:
+                last_error = last_error or TimeoutError(
+                    "Total Python AI execution budget exhausted"
+                )
+                break
+            attempt_timeout = min(float(self.timeout_seconds), remaining_seconds)
             try:
                 raw_text, p_tokens, c_tokens = await asyncio.wait_for(
                     self._complete_json(
@@ -82,7 +91,7 @@ class LLMProvider(ABC):
                         schema=schema,
                         temperature=temperature,
                     ),
-                    timeout=self.timeout_seconds,
+                    timeout=attempt_timeout,
                 )
                 total_prompt_tokens += max(0, p_tokens)
                 total_completion_tokens += max(0, c_tokens)
@@ -125,14 +134,23 @@ class LLMProvider(ABC):
                     await asyncio.sleep(min(2.0, 0.25 * (2**attempt)))
             except Exception as provider_err:
                 last_error = provider_err
+                status_code = getattr(provider_err, "code", None) or getattr(
+                    provider_err, "status_code", None
+                )
+                is_non_retryable = status_code in (400, 401, 403, 404)
                 logger.warning(
-                    "LLM provider transient failure",
+                    "LLM provider failure"
+                    if is_non_retryable
+                    else "LLM provider transient failure",
                     extra={
                         "provider": self.provider_name,
                         "attempt": attempt + 1,
                         "errorType": type(provider_err).__name__,
+                        "statusCode": status_code,
                     },
                 )
+                if is_non_retryable:
+                    break
                 if attempt < self.max_retries:
                     await asyncio.sleep(min(2.0, 0.25 * (2**attempt)))
 

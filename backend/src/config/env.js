@@ -65,8 +65,10 @@ const envSchema = z
     STORAGE_SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
 
     JOB_API_PROVIDER: z.enum(['demo', 'adzuna', 'jsearch', 'custom_feed']).default('demo'),
+    JOB_API_APP_ID: z.string().trim().optional().default(''),
     JOB_API_KEY: z.string().trim().optional().default(''),
     JOB_API_BASE_URL: z.string().trim().optional().default(''),
+    JOB_API_TIMEOUT_MS: z.coerce.number().int().min(2000).max(30000).default(10000),
 
     EMAIL_PROVIDER: z.enum(['console', 'smtp', 'resend']).default('smtp'),
     EMAIL_FROM: z.string().email('EMAIL_FROM must be a valid email address'),

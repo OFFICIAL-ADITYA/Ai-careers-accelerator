@@ -1,4 +1,4 @@
-import { apiClient } from '../../lib/axios.js';
+import { aiRequestConfig, apiClient } from '../../lib/axios.js';
 
 export async function fetchAssessments(params = {}) {
   const response = await apiClient.get('/assessments', { params });
@@ -6,12 +6,16 @@ export async function fetchAssessments(params = {}) {
 }
 
 export async function startAssessment(assessmentId) {
-  const response = await apiClient.post(`/assessments/${assessmentId}/start`);
+  const response = await apiClient.post(`/assessments/${assessmentId}/start`, {}, aiRequestConfig);
   return response.data?.data;
 }
 
 export async function submitAssessmentAttempt(attemptId, payload) {
-  const response = await apiClient.post(`/assessments/attempts/${attemptId}/submit`, payload);
+  const response = await apiClient.post(
+    `/assessments/attempts/${attemptId}/submit`,
+    payload,
+    aiRequestConfig
+  );
   return response.data?.data;
 }
 

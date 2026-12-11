@@ -1,11 +1,12 @@
 import { forwardRef } from 'react';
 import { cn } from '../../lib/utils.js';
 
-export const Card = forwardRef(({ className, ...props }, ref) => (
+export const Card = forwardRef(({ className, hoverable = false, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
       'rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-card)]',
+      hoverable && 'transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)]',
       className
     )}
     {...props}

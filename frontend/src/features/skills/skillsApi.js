@@ -1,4 +1,4 @@
-import { apiClient } from '../../lib/axios.js';
+import { aiRequestConfig, apiClient } from '../../lib/axios.js';
 
 export async function fetchCanonicalSkills(params = {}) {
   const response = await apiClient.get('/skills', { params });
@@ -27,7 +27,7 @@ export async function deleteMySkill(skillId) {
 }
 
 export async function runSkillGapAnalysis(careerRoleId) {
-  const response = await apiClient.post('/skills/gap-analysis', { careerRoleId });
+  const response = await apiClient.post('/skills/gap-analysis', { careerRoleId }, aiRequestConfig);
   return response.data?.data;
 }
 

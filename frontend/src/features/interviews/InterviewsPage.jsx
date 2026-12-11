@@ -10,8 +10,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
+import { ProgressBar } from '../../components/common/ProgressBar.jsx';
 import { ScoreRing } from '../../components/common/ScoreRing.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
+import { cn } from '../../lib/utils.js';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import {
@@ -127,15 +130,11 @@ export default function InterviewsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-          AI Mock Interviews
-        </h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Practice role-specific technical, behavioral, and simulation interviews scored across a
-          transparent 6-dimension rubric.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="AI Practice Studio"
+        title="AI Mock Interviews"
+        description="Practice role-specific technical, behavioral, and simulation interviews scored across a transparent 6-dimension rubric."
+      />
 
       {/* Configurator */}
       <Card>
@@ -396,19 +395,36 @@ export default function InterviewsPage() {
 
                 <CardContent className="space-y-4">
                   {/* Question Navigator */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                      <span>
+                        Question {activeQuestionIdx + 1} of {questions.length}
+                      </span>
+                      <span>
+                        {questions.filter((q) => q.questionScore !== null).length} evaluated
+                      </span>
+                    </div>
+                    <ProgressBar
+                      value={Math.round(
+                        ((activeQuestionIdx + 1) / Math.max(1, questions.length)) * 100
+                      )}
+                      size="sm"
+                    />
+                  </div>
                   <div className="flex flex-wrap gap-1.5">
                     {questions.map((q, idx) => (
                       <button
                         key={q.id}
                         type="button"
                         onClick={() => setActiveQuestionIdx(idx)}
-                        className={`rounded-[6px] border px-2.5 py-1 text-xs font-medium ${
+                        className={cn(
+                          'rounded-[6px] border px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors',
                           idx === activeQuestionIdx
                             ? 'border-[var(--primary)] bg-[var(--accent-soft)] text-[var(--primary-text)]'
                             : q.questionScore !== null
                               ? 'border-[var(--success-text)]/40 text-[var(--success-text)]'
-                              : 'border-[var(--border-default)] text-[var(--text-secondary)]'
-                        }`}
+                              : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+                        )}
                       >
                         Q{q.orderIndex}
                         {q.isFollowUp ? ' (Follow-up)' : ''}
@@ -453,7 +469,21 @@ export default function InterviewsPage() {
                           className="w-full rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                         />
                         {activeSession.status === 'in_progress' ? (
-                          <div className="flex justify-end">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            {answerMutation.isPending ? (
+                              <span
+                                role="status"
+                                className="inline-flex items-center gap-2 text-xs font-medium text-[var(--primary-text)]"
+                              >
+                                <Sparkles
+                                  className="h-3.5 w-3.5 animate-pulse"
+                                  aria-hidden="true"
+                                />
+                                Evaluating answer against the 6-axis rubric...
+                              </span>
+                            ) : (
+                              <span />
+                            )}
                             <Button
                               type="button"
                               size="sm"
@@ -489,18 +519,27 @@ export default function InterviewsPage() {
                             </Badge>
                           </div>
 
-                          <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
-                            {RUBRIC_DIMENSIONS.map(({ key, label }) => (
-                              <div
-                                key={key}
-                                className="rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-elevated)]/40 p-2.5 text-xs"
-                              >
-                                <span className="text-[var(--text-secondary)]">{label}</span>
-                                <p className="mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
-                                  {currentQ.rubricScores[key] ?? 0} / 10
-                                </p>
-                              </div>
-                            ))}
+                          <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+                            {RUBRIC_DIMENSIONS.map(({ key, label }) => {
+                              const dimScore = currentQ.rubricScores[key] ?? 0;
+                              const dimPct = Math.min(100, Math.max(0, Math.round(dimScore * 10)));
+                              const tone =
+                                dimPct >= 75 ? 'success' : dimPct >= 50 ? 'primary' : 'warning';
+                              return (
+                                <div
+                                  key={key}
+                                  className="space-y-1.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-elevated)]/40 p-2.5 text-xs"
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[var(--text-secondary)]">{label}</span>
+                                    <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+                                      {dimScore} / 10
+                                    </span>
+                                  </div>
+                                  <ProgressBar value={dimPct} tone={tone} size="sm" />
+                                </div>
+                              );
+                            })}
                           </div>
 
                           <div className="rounded-[8px] bg-[var(--bg-elevated)]/50 p-3 text-xs">

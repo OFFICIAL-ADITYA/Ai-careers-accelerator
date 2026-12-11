@@ -131,3 +131,34 @@ def test_provider_factory_and_versioned_prompts() -> None:
     assert isinstance(create_llm_provider(openai_settings), OpenAIProvider)
     assert PROMPT_VERSION == "v1.0"
     assert "Prompt v1.0" in load_prompt("interview_evaluate")
+
+
+@pytest.mark.anyio
+async def test_provider_fails_fast_on_non_retryable_client_error() -> None:
+    """Verify non-retryable 400/401/403 API configuration errors fail without redundant retries."""
+
+    class _ClientConfigError(Exception):
+        def __init__(self) -> None:
+            super().__init__("400 INVALID_ARGUMENT API_KEY_INVALID")
+            self.code = 400
+
+    mock_generate = AsyncMock(side_effect=_ClientConfigError())
+    fake_client = SimpleNamespace(
+        aio=SimpleNamespace(models=SimpleNamespace(generate_content=mock_generate))
+    )
+
+    provider = GeminiProvider(
+        api_key="invalid-key",
+        model="gemini-2.5-flash",
+        timeout_seconds=18,
+        max_retries=2,
+        client=fake_client,
+    )
+    with pytest.raises(AiUnavailableError):
+        await provider.generate_structured(
+            system_prompt="Return structured JSON",
+            user_prompt="Test input",
+            schema=_BulletFeedbackSchema,
+        )
+
+    assert mock_generate.await_count == 1

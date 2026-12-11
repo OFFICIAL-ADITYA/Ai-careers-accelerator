@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { queryClient } from './app/queryClient.js';
 import { AppRoutes } from './app/router.jsx';
 import { store } from './app/store.js';
+import { ToastProvider } from './components/common/ToastContext.jsx';
 import { clearAuth, setCredentials } from './features/auth/authSlice.js';
 import { apiClient, configureStoreAuthInterceptors } from './lib/axios.js';
 
@@ -69,13 +70,15 @@ export function App() {
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          {isHydratingSession ? (
-            <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-secondary)]">
-              Loading workspace...
-            </div>
-          ) : (
-            <AppRoutes />
-          )}
+          <ToastProvider>
+            {isHydratingSession ? (
+              <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-secondary)]">
+                Loading workspace...
+              </div>
+            ) : (
+              <AppRoutes />
+            )}
+          </ToastProvider>
         </BrowserRouter>
       </QueryClientProvider>
     </Provider>

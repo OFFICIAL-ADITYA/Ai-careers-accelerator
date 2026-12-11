@@ -42,7 +42,9 @@ function renderWithRoute(initialEntry, authState) {
 describe('Router & Protected Route Guards (TASK-008)', () => {
   it('redirects unauthenticated visits to /dashboard to /login', async () => {
     renderWithRoute('/dashboard');
-    expect(await screen.findByText('Sign in to CareerPilot AI')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Sign in to NextOfSkill', {}, { timeout: 5000 })
+    ).toBeInTheDocument();
   });
 
   it('blocks non-admin user from /admin with 403 Access Denied', async () => {

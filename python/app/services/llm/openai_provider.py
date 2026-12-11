@@ -22,8 +22,8 @@ class OpenAIProvider(LLMProvider):
         *,
         api_key: str,
         model: str = "gpt-4o-mini",
-        timeout_seconds: int = 25,
-        max_retries: int = 2,
+        timeout_seconds: int = 18,
+        max_retries: int = 1,
         client: Any = None,
     ) -> None:
         super().__init__(model=model, timeout_seconds=timeout_seconds, max_retries=max_retries)

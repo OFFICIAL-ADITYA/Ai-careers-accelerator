@@ -26,10 +26,10 @@ class Settings(BaseSettings):
     AI_PROVIDER: Literal["gemini", "openai"] = "gemini"
     GEMINI_API_KEY: SecretStr | None = None
     OPENAI_API_KEY: SecretStr | None = None
-    AI_MODEL: str = Field(default="gemini-2.5-flash", min_length=1)
+    AI_MODEL: str = Field(default="gemini-3.5-flash-lite", min_length=1)
     AI_EMBEDDING_MODEL: str = Field(default="all-MiniLM-L6-v2", min_length=1)
-    AI_REQUEST_TIMEOUT_SECONDS: int = Field(default=25, ge=1, le=120)
-    AI_MAX_RETRIES: int = Field(default=2, ge=0, le=5)
+    AI_REQUEST_TIMEOUT_SECONDS: int = Field(default=18, ge=1, le=45)
+    AI_MAX_RETRIES: int = Field(default=1, ge=0, le=2)
 
     LOG_LEVEL: Literal["debug", "info", "warning", "error", "critical"] = "info"
     SENTRY_DSN: str = ""

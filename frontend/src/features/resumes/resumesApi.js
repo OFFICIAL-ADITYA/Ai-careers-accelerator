@@ -1,4 +1,4 @@
-import { apiClient } from '../../lib/axios.js';
+import { aiRequestConfig, apiClient } from '../../lib/axios.js';
 
 export async function fetchResumes() {
   const response = await apiClient.get('/resumes');
@@ -25,6 +25,7 @@ export async function uploadResume({
   }
 
   const response = await apiClient.post('/resumes/upload', formData, {
+    ...aiRequestConfig,
     headers: {
       'Content-Type': 'multipart/form-data',
       ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
@@ -44,7 +45,7 @@ export async function fetchResumeDetail(resumeId) {
 }
 
 export async function reanalyzeResume(resumeId, payload) {
-  const response = await apiClient.post(`/resumes/${resumeId}/analyze`, payload);
+  const response = await apiClient.post(`/resumes/${resumeId}/analyze`, payload, aiRequestConfig);
   return response.data?.data;
 }
 

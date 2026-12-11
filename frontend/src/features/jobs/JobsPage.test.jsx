@@ -16,6 +16,7 @@ vi.mock('./jobsApi.js', () => ({
   fetchJobDetail: vi.fn(),
   saveJob: vi.fn(),
   unsaveJob: vi.fn(),
+  syncLiveJobs: vi.fn(),
 }));
 
 function renderJobsPage() {
@@ -93,5 +94,48 @@ describe('Jobs & Internship Matches UI (TASK-031)', () => {
       await screen.findByRole('button', { name: /Unsave Backend Engineering Intern/i })
     ).toBeInTheDocument();
     expect(jobsApi.saveJob).toHaveBeenCalledWith('job_1');
+  });
+
+  it('distinguishes Live Listing cards from Demo Data when live JSearch feed is active', async () => {
+    jobsApi.fetchRecommendedJobs.mockResolvedValue({
+      isDemoDataset: true,
+      hasLiveListings: true,
+      feedMetadata: { provider: 'jsearch', isDemoMode: false },
+      jobs: [
+        {
+          id: 'job_live_1',
+          sourceType: 'authorized_api',
+          isDemoData: false,
+          title: 'Software Developer Intern',
+          companyName: 'Bengaluru Cloud Works',
+          opportunityType: 'internship',
+          workMode: 'hybrid',
+          location: 'Bengaluru, IN',
+          isSaved: false,
+          compatibilityScore: 91,
+          description: 'Node.js and React internship.',
+          applyUrl: 'https://employer.example.com/apply/1',
+        },
+        {
+          id: 'job_demo_1',
+          sourceType: 'demo_dataset',
+          isDemoData: true,
+          title: 'Sample Intern (Demo)',
+          companyName: 'Demo Labs',
+          opportunityType: 'internship',
+          workMode: 'remote',
+          location: 'Remote',
+          isSaved: false,
+          description: 'Sample entry.',
+          applyUrl: 'https://example.org/demo/1',
+        },
+      ],
+    });
+
+    renderJobsPage();
+
+    expect(await screen.findByText(/Live Job Feed Active \(jsearch\):/i)).toBeInTheDocument();
+    expect(screen.getAllByText('Live Listing').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('Demo Data').length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -2,85 +2,151 @@
 @config '../../tailwind.config.js';
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Ocean Breeze Theme (`21st.dev/@serafimcloud/themes/ocean-breeze`) tuned for WCAG AA contrast */
 :root {
   color-scheme: light;
 
-  /* Brand & Accent */
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-text: #4f46e5;
-  --accent: #7c3aed;
-  --accent-soft: #eef2ff;
+  /* Core Ocean Breeze Tokens */
+  --background: #f0f8ff;
+  --foreground: #374151;
+  --card: #ffffff;
+  --card-foreground: #374151;
+  --popover: #ffffff;
+  --popover-foreground: #374151;
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --primary-foreground: #ffffff;
+  --primary-text: #047857;
+  --secondary: #e0f2fe;
+  --secondary-foreground: #374151;
+  --muted: #f3f4f6;
+  --muted-foreground: #4b5563;
+  --accent: #d1fae5;
+  --accent-foreground: #065f46;
+  --accent-soft: #d1fae5;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #22c55e;
+  --chart-1: #22c55e;
+  --chart-2: #10b981;
+  --chart-3: #059669;
+  --chart-4: #047857;
+  --chart-5: #065f46;
+  --radius: 0.5rem;
+  --sidebar: #e0f2fe;
+  --sidebar-foreground: #374151;
+  --sidebar-primary: #047857;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #d1fae5;
+  --sidebar-accent-foreground: #065f46;
+  --sidebar-border: #bae6fd;
+  --sidebar-ring: #22c55e;
+  --font-sans: DM Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+  --font-serif: Lora, Georgia, serif;
+  --font-mono: IBM Plex Mono, ui-monospace, SFMono-Regular, monospace;
 
-  /* Neutral Surfaces & Text */
-  --bg-canvas: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --border-default: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #5b6b82;
+  /* Application Semantic Aliases */
+  --bg-canvas: var(--background);
+  --bg-surface: var(--card);
+  --bg-elevated: var(--secondary);
+  --border-default: var(--border);
+  --text-primary: var(--foreground);
+  --text-secondary: #4b5563;
+  --text-muted: #525d6d;
 
-  /* Semantic Status */
-  --success-text: #15803d;
-  --success-bg: #dcfce7;
+  /* Semantic Status (WCAG AA compliant pairs) */
+  --success-text: #047857;
+  --success-bg: #d1fae5;
   --warning-text: #b45309;
   --warning-bg: #fef3c7;
   --danger-text: #b91c1c;
   --danger-bg: #fee2e2;
-  --info-text: #1d4ed8;
-  --info-bg: #dbeafe;
+  --info-text: #0369a1;
+  --info-bg: #e0f2fe;
 
-  /* Shadows */
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-overlay: 0 10px 30px -5px rgba(15, 23, 42, 0.12);
+  /* Elevation */
+  --shadow-card: 0 4px 8px -1px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 10px 24px -8px rgba(15, 23, 42, 0.12);
+  --shadow-overlay: 0 14px 36px -10px rgba(15, 23, 42, 0.16);
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Brand & Accent */
-  --primary: #5850ec;
-  --primary-hover: #4f46e5;
-  --primary-text: #818cf8;
-  --accent: #8b5cf6;
-  --accent-soft: #1e1b4b;
+  /* Dark Ocean Breeze Tokens */
+  --background: #0f172a;
+  --foreground: #e2e8f0;
+  --card: #1e293b;
+  --card-foreground: #e2e8f0;
+  --popover: #1e293b;
+  --popover-foreground: #e2e8f0;
+  --primary: #34d399;
+  --primary-hover: #2dd4bf;
+  --primary-foreground: #0f172a;
+  --primary-text: #34d399;
+  --secondary: #2d3748;
+  --secondary-foreground: #cbd5e1;
+  --muted: #19212e;
+  --muted-foreground: #94a3b8;
+  --accent: #374151;
+  --accent-foreground: #a7f3d0;
+  --accent-soft: rgba(52, 211, 153, 0.16);
+  --destructive: #ef4444;
+  --destructive-foreground: #0f172a;
+  --border: #334155;
+  --input: #4b5563;
+  --ring: #34d399;
+  --chart-1: #34d399;
+  --chart-2: #2dd4bf;
+  --chart-3: #22c55e;
+  --chart-4: #10b981;
+  --chart-5: #059669;
+  --sidebar: #1e293b;
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-primary: #34d399;
+  --sidebar-primary-foreground: #0f172a;
+  --sidebar-accent: #374151;
+  --sidebar-accent-foreground: #34d399;
+  --sidebar-border: #334155;
+  --sidebar-ring: #34d399;
 
-  /* Neutral Surfaces & Text */
-  --bg-canvas: #09090b;
-  --bg-surface: #111114;
-  --bg-elevated: #18181b;
-  --border-default: #27272a;
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #90909b;
+  /* Application Semantic Aliases */
+  --bg-canvas: var(--background);
+  --bg-surface: var(--card);
+  --bg-elevated: var(--secondary);
+  --border-default: var(--border);
+  --text-primary: var(--foreground);
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
 
   /* Semantic Status */
-  --success-text: #4ade80;
+  --success-text: #34d399;
   --success-bg: #052e16;
   --warning-text: #fbbf24;
   --warning-bg: #451a03;
   --danger-text: #f87171;
   --danger-bg: #450a0a;
-  --info-text: #60a5fa;
-  --info-bg: #172554;
+  --info-text: #38bdf8;
+  --info-bg: #0c4a6e;
 
-  /* Shadows */
-  --shadow-card: none;
-  --shadow-overlay: 0 10px 30px -5px rgba(0, 0, 0, 0.45);
+  /* Elevation */
+  --shadow-card: 0 4px 10px -2px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 16px 32px -12px rgba(0, 0, 0, 0.55);
+  --shadow-overlay: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family:
-      'Inter',
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -90,22 +156,25 @@
   }
 
   :focus-visible {
-    outline: 2px solid #6366f1;
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }

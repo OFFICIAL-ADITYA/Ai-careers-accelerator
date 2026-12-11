@@ -1,6 +1,11 @@
 import axios from 'axios';
 import { describe, expect, it, vi } from 'vitest';
-import { attachAuthInterceptors } from './axios.js';
+import {
+  AI_REQUEST_TIMEOUT_MS,
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  attachAuthInterceptors,
+  createApiClient,
+} from './axios.js';
 
 describe('Axios single-flight silent refresh interceptor (TASK-006)', () => {
   it('batches concurrent 401 responses behind a single refresh call and replays requests', async () => {
@@ -72,5 +77,12 @@ describe('Axios single-flight silent refresh interceptor (TASK-006)', () => {
     await expect(client.get('/users/me')).rejects.toThrow();
     expect(refreshAuth).toHaveBeenCalledTimes(1);
     expect(onRefreshFailure).toHaveBeenCalledTimes(1);
+  });
+
+  it('configures aligned standard (15s) and AI (60s) Axios timeout constants', () => {
+    const client = createApiClient('http://localhost:5000/api/v1');
+    expect(DEFAULT_REQUEST_TIMEOUT_MS).toBe(15000);
+    expect(AI_REQUEST_TIMEOUT_MS).toBe(60000);
+    expect(client.defaults.timeout).toBe(15000);
   });
 });

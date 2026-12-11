@@ -8,11 +8,16 @@ import {
   FileText,
   Layers,
   MessageSquare,
+  Upload,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
+import { ProgressBar } from '../../components/common/ProgressBar.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
+import CountUp from '../../components/react-bits/CountUp.jsx';
 import { Badge } from '../../components/ui/badge.jsx';
+import { Button } from '../../components/ui/button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card.jsx';
 import { ReadinessBreakdown } from './ReadinessBreakdown.jsx';
 import { ReadinessTrendChart } from './ReadinessTrendChart.jsx';
@@ -45,30 +50,29 @@ export default function DashboardPage() {
   const kpiCards = [
     {
       label: 'Estimated ATS',
-      value: kpis.estimatedAtsScore != null ? `${kpis.estimatedAtsScore}/100` : 'Not Evaluated',
+      numericValue: kpis.estimatedAtsScore,
+      suffix: '/100',
       icon: FileText,
       to: '/resumes',
     },
     {
       label: 'Skill Compatibility',
-      value:
-        kpis.skillCompatibilityPercent != null
-          ? `${kpis.skillCompatibilityPercent}%`
-          : 'Not Evaluated',
+      numericValue: kpis.skillCompatibilityPercent,
+      suffix: '%',
       icon: Layers,
       to: '/skills',
     },
     {
       label: 'Latest Assessment',
-      value:
-        kpis.latestAssessmentScore != null ? `${kpis.latestAssessmentScore}%` : 'Not Evaluated',
+      numericValue: kpis.latestAssessmentScore,
+      suffix: '%',
       icon: ClipboardCheck,
       to: '/assessments',
     },
     {
       label: 'Latest Interview',
-      value:
-        kpis.latestInterviewScore != null ? `${kpis.latestInterviewScore}/100` : 'Not Evaluated',
+      numericValue: kpis.latestInterviewScore,
+      suffix: '/100',
       icon: MessageSquare,
       to: '/interviews',
     },
@@ -76,43 +80,66 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Career Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+      <PageHeader
+        eyebrow="Career Command Center"
+        title="Career Dashboard"
+        description={
+          <span>
             Target Role:{' '}
             <span className="font-semibold text-[var(--text-primary)]">
               {data.targetRole?.title || 'Select in Settings'}
             </span>
-          </p>
-        </div>
+          </span>
+        }
+        actions={
+          <>
+            <Link
+              to="/applications"
+              className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+            >
+              <Briefcase className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+              <span>Tracked Applications: {kpis.totalApplications || 0}</span>
+            </Link>
+            <Button asChild size="sm">
+              <Link to="/resumes">
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                Upload Resume
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
-        <Link
-          to="/applications"
-          className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
-        >
-          <Briefcase className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
-          Tracked Applications: {kpis.totalApplications || 0}
-        </Link>
-      </div>
-
-      {/* KPI Strip */}
+      {/* Bento KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpiCards.map((card) => {
           const Icon = card.icon;
+          const hasValue = card.numericValue !== null && card.numericValue !== undefined;
+
           return (
-            <Link key={card.label} to={card.to}>
-              <Card className="transition-colors hover:border-[var(--primary)]">
-                <CardContent className="flex items-center justify-between p-4">
+            <Link key={card.label} to={card.to} className="group">
+              <Card hoverable className="transition-colors group-hover:border-[var(--primary)]/60">
+                <CardContent className="flex items-center justify-between p-4 sm:p-5">
                   <div>
-                    <p className="text-xs text-[var(--text-secondary)]">{card.label}</p>
-                    <p className="mt-1 font-mono text-lg font-semibold text-[var(--text-primary)]">
-                      {card.value}
+                    <p className="text-xs font-medium text-[var(--text-secondary)]">{card.label}</p>
+                    <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-[var(--text-primary)]">
+                      {hasValue ? (
+                        <CountUp
+                          to={Number(card.numericValue)}
+                          duration={0.55}
+                          trigger="load"
+                          suffix={card.suffix}
+                        />
+                      ) : (
+                        <span className="text-sm font-semibold text-[var(--text-muted)]">
+                          Not Evaluated
+                        </span>
+                      )}
                     </p>
                   </div>
-                  <Icon className="h-5 w-5 text-[var(--primary)]" aria-hidden="true" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--accent-soft)] text-[var(--primary-text)]">
+                    <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                  </div>
                 </CardContent>
               </Card>
             </Link>
@@ -123,30 +150,36 @@ export default function DashboardPage() {
       <ReadinessBreakdown readiness={data.readiness} />
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <ReadinessTrendChart history={data.readinessHistory || []} />
         </div>
 
-        <div className="space-y-6 lg:col-span-5">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
           {/* Next Best Actions */}
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Next Best Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2.5">
-              {(data.readiness?.nextBestActions || []).map((act) => (
-                <Link
-                  key={act.id}
-                  to={act.actionPath}
-                  className="flex items-center justify-between gap-2 rounded-[8px] border border-[var(--border-default)] p-2.5 text-xs hover:bg-[var(--bg-elevated)]"
-                >
-                  <div>
-                    <p className="font-semibold text-[var(--text-primary)]">{act.title}</p>
-                    <p className="text-[var(--text-secondary)]">{act.reason}</p>
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                </Link>
-              ))}
+              {(data.readiness?.nextBestActions || []).length === 0 ? (
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Upload a resume or select a target role to generate tailored next steps.
+                </p>
+              ) : (
+                (data.readiness?.nextBestActions || []).map((act) => (
+                  <Link
+                    key={act.id}
+                    to={act.actionPath}
+                    className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--border-default)] p-3 text-xs transition-colors hover:bg-[var(--bg-elevated)]"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[var(--text-primary)]">{act.title}</p>
+                      <p className="mt-0.5 text-[var(--text-secondary)]">{act.reason}</p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                  </Link>
+                ))
+              )}
             </CardContent>
           </Card>
 
@@ -165,24 +198,22 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               {data.learningProgress ? (
-                <div className="space-y-2 text-xs">
+                <div className="space-y-2.5 text-xs">
                   <div className="flex justify-between">
                     <span className="text-[var(--text-secondary)]">
                       {data.learningProgress.durationDays}-day roadmap
                     </span>
-                    <span className="font-mono font-semibold text-[var(--text-primary)]">
+                    <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
                       {data.learningProgress.completedTasksCount}/
                       {data.learningProgress.totalTasksCount} (
-                      {data.learningProgress.percentComplete}
-                      %)
+                      {data.learningProgress.percentComplete}%)
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--primary)]"
-                      style={{ width: `${data.learningProgress.percentComplete}%` }}
-                    />
-                  </div>
+                  <ProgressBar
+                    value={data.learningProgress.percentComplete}
+                    tone="primary"
+                    size="md"
+                  />
                 </div>
               ) : (
                 <p className="text-xs text-[var(--text-secondary)]">
@@ -196,7 +227,7 @@ export default function DashboardPage() {
 
       {/* Matched Jobs & Recent Activity */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="flex items-center justify-between text-base">
               <span>Top Opportunities</span>
@@ -209,24 +240,35 @@ export default function DashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2.5">
-            {(data.matchedJobs || []).map((job) => (
-              <div
-                key={job.id}
-                className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--border-default)] p-3 text-xs"
-              >
-                <div>
-                  <p className="font-semibold text-[var(--text-primary)]">{job.title}</p>
-                  <p className="text-[var(--text-secondary)]">
-                    {job.companyName} · {job.workMode}
-                  </p>
-                </div>
-                {typeof job.compatibilityScore === 'number' ? (
-                  <Badge variant="accent">{job.compatibilityScore}% Match</Badge>
-                ) : job.isDemoData ? (
-                  <Badge variant="info">Demo Data</Badge>
-                ) : null}
-              </div>
-            ))}
+            {(data.matchedJobs || []).length === 0 ? (
+              <p className="text-xs text-[var(--text-secondary)]">
+                Browse internships and jobs to view role-matched opportunities.
+              </p>
+            ) : (
+              (data.matchedJobs || []).map((job) => (
+                <Link
+                  key={job.id}
+                  to="/jobs"
+                  className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--border-default)] p-3 text-xs transition-colors hover:bg-[var(--bg-elevated)]"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-[var(--text-primary)]">{job.title}</p>
+                    <p className="text-[var(--text-secondary)]">
+                      {job.companyName} · {job.workMode}
+                    </p>
+                  </div>
+                  {typeof job.compatibilityScore === 'number' ? (
+                    <Badge variant="accent" className="shrink-0 font-mono">
+                      {job.compatibilityScore}% Match
+                    </Badge>
+                  ) : job.isDemoData ? (
+                    <Badge variant="info" className="shrink-0">
+                      Demo Data
+                    </Badge>
+                  ) : null}
+                </Link>
+              ))
+            )}
           </CardContent>
         </Card>
 
@@ -245,7 +287,7 @@ export default function DashboardPage() {
                 <Link
                   key={item.id}
                   to={item.actionUrl}
-                  className="flex items-start gap-2.5 rounded-[8px] border border-[var(--border-default)] p-2.5 text-xs hover:bg-[var(--bg-elevated)]"
+                  className="flex items-start gap-2.5 rounded-[10px] border border-[var(--border-default)] p-3 text-xs transition-colors hover:bg-[var(--bg-elevated)]"
                 >
                   <CheckCircle2
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--primary)]"

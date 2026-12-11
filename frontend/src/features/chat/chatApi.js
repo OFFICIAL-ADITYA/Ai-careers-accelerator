@@ -1,4 +1,4 @@
-import { apiClient } from '../../lib/axios.js';
+import { aiRequestConfig, apiClient } from '../../lib/axios.js';
 
 export async function fetchConversations() {
   const response = await apiClient.get('/chat/conversations');
@@ -16,8 +16,10 @@ export async function fetchConversationMessages(conversationId) {
 }
 
 export async function sendChatMessage(conversationId, content) {
-  const response = await apiClient.post(`/chat/conversations/${conversationId}/messages`, {
-    content,
-  });
+  const response = await apiClient.post(
+    `/chat/conversations/${conversationId}/messages`,
+    { content },
+    aiRequestConfig
+  );
   return response.data?.data;
 }

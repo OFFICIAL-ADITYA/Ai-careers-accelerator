@@ -62,15 +62,15 @@ export function createEmailClient(config, logger) {
     async sendVerificationEmail({ to, fullName, verificationUrl }) {
       return sendMail({
         to,
-        subject: 'Verify your CareerPilot AI email address',
+        subject: 'Verify your NextOfSkill email address',
         text: `Hi ${fullName}, verify your account by opening: ${verificationUrl}`,
-        html: `<p>Hi ${fullName},</p><p>Verify your CareerPilot AI account by clicking <a href="${verificationUrl}">Verify Email</a>.</p>`,
+        html: `<p>Hi ${fullName},</p><p>Verify your NextOfSkill account by clicking <a href="${verificationUrl}">Verify Email</a>.</p>`,
       });
     },
     async sendPasswordResetEmail({ to, fullName, resetUrl }) {
       return sendMail({
         to,
-        subject: 'Reset your CareerPilot AI password',
+        subject: 'Reset your NextOfSkill password',
         text: `Hi ${fullName}, reset your password using this single-use link: ${resetUrl}`,
         html: `<p>Hi ${fullName},</p><p>Reset your password using this single-use link: <a href="${resetUrl}">Reset Password</a>.</p>`,
       });

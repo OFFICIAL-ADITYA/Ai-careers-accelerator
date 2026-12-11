@@ -1,28 +1,40 @@
 import { useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { useSelector } from 'react-redux';
 import { NavLink } from 'react-router-dom';
+import { selectTheme } from '../../features/ui/uiSlice.js';
 import { cn } from '../../lib/utils.js';
 import { Button } from '../ui/button.jsx';
 import { ADMIN_SECTION, SIDEBAR_SECTIONS } from './navigationConfig.js';
 
 function SidebarContent({ collapsed, isAdmin, onNavigate, onToggleCollapse, onCloseMobile }) {
   const sections = isAdmin ? [...SIDEBAR_SECTIONS, ADMIN_SECTION] : SIDEBAR_SECTIONS;
+  const isDark = useSelector(selectTheme) === 'dark';
 
   return (
-    <div className="flex h-full flex-col bg-[var(--bg-surface)]">
-      <div className="flex h-14 items-center justify-between border-b border-[var(--border-default)] px-3">
+    <div className="flex h-full flex-col bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
+      <div className="flex h-14 items-center justify-between border-b border-[var(--sidebar-border)] px-3">
         <NavLink
           to="/dashboard"
           onClick={onNavigate}
           className={cn(
-            'flex items-center gap-2 font-semibold tracking-tight text-[var(--text-primary)]',
+            'flex items-center rounded-[8px] font-semibold tracking-tight text-[var(--sidebar-foreground)]',
             collapsed && 'mx-auto'
           )}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--primary)] text-white">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-          </span>
-          {!collapsed ? <span className="text-sm">CareerPilot AI</span> : null}
+          {collapsed ? (
+            <img
+              src={isDark ? '/nextofskill-icon-dark.png' : '/nextofskill-icon.png'}
+              alt="NextOfSkill"
+              className="h-7 w-7 shrink-0 object-contain"
+            />
+          ) : (
+            <img
+              src={isDark ? '/nextofskill-logo-dark.png' : '/nextofskill-logo-light.png'}
+              alt="NextOfSkill — Your Skills. Your Future."
+              className="h-7 w-auto shrink-0 object-contain"
+            />
+          )}
         </NavLink>
 
         {onCloseMobile ? (
@@ -72,13 +84,14 @@ function SidebarContent({ collapsed, isAdmin, onNavigate, onToggleCollapse, onCl
                       to={item.to}
                       onClick={onNavigate}
                       title={collapsed ? item.label : undefined}
+                      aria-label={collapsed ? item.label : undefined}
                       className={({ isActive }) =>
                         cn(
                           'flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-sm font-medium transition-colors',
                           collapsed && 'justify-center px-0',
                           isActive
-                            ? 'bg-[var(--accent-soft)] text-[var(--primary-text)]'
-                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+                            ? 'bg-[var(--sidebar-accent)] font-semibold text-[var(--sidebar-accent-foreground)] shadow-2xs'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/70 hover:text-[var(--text-primary)]'
                         )
                       }
                     >

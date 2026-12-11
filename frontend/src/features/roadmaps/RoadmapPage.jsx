@@ -11,7 +11,11 @@ import {
 } from 'lucide-react';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
+import { ProgressBar } from '../../components/common/ProgressBar.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
+import CountUp from '../../components/react-bits/CountUp.jsx';
+import { cn } from '../../lib/utils.js';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import {
@@ -114,32 +118,27 @@ export default function RoadmapPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Personalized Learning Roadmap
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Structured 30/60/90-day milestones tailored to your skill gaps and weak assessment
-            topics.
-          </p>
-        </div>
-
-        {roadmap?.status === 'active' ? (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={recalibrateMutation.isPending}
-            onClick={() => recalibrateMutation.mutate(roadmap.id)}
-          >
-            <RefreshCw
-              className={`mr-2 h-4 w-4 ${recalibrateMutation.isPending ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            Recalibrate Plan
-          </Button>
-        ) : null}
-      </div>
+      <PageHeader
+        eyebrow="Adaptive Study Plan"
+        title="Personalized Learning Roadmap"
+        description="Structured 30/60/90-day milestones tailored to your skill gaps and weak assessment topics."
+        actions={
+          roadmap?.status === 'active' ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={recalibrateMutation.isPending}
+              onClick={() => recalibrateMutation.mutate(roadmap.id)}
+            >
+              <RefreshCw
+                className={`mr-2 h-4 w-4 ${recalibrateMutation.isPending ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              Recalibrate Plan
+            </Button>
+          ) : null
+        }
+      />
 
       {/* Generator Bar */}
       <Card>
@@ -260,140 +259,148 @@ export default function RoadmapPage() {
                 </div>
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">
                   Completed {roadmap.completedTasksCount} of {roadmap.totalTasksCount} tasks (
-                  {percent}
-                  %)
+                  <CountUp to={percent} duration={0.5} trigger="load" suffix="%" />)
                 </p>
               </div>
-              <div className="h-2.5 w-full max-w-xs overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                <div
-                  className="h-full rounded-full bg-[var(--primary)] transition-all"
-                  style={{ width: `${percent}%` }}
+              <div className="w-full max-w-xs">
+                <ProgressBar
+                  value={percent}
+                  tone={percent === 100 ? 'success' : 'primary'}
+                  size="md"
                 />
               </div>
             </CardContent>
           </Card>
 
-          {(roadmap.milestones || []).map((milestone) => {
-            const isOpen = expandedWeek === milestone.weekNumber;
-            const weekTasks = tasks.filter((t) => t.weekNumber === milestone.weekNumber);
-            const doneCount = weekTasks.filter((t) => t.isCompleted).length;
+          <div className="relative space-y-4 border-l-2 border-[var(--primary)]/25 pl-5">
+            {(roadmap.milestones || []).map((milestone) => {
+              const isOpen = expandedWeek === milestone.weekNumber;
+              const weekTasks = tasks.filter((t) => t.weekNumber === milestone.weekNumber);
+              const doneCount = weekTasks.filter((t) => t.isCompleted).length;
+              const isWeekDone = doneCount === weekTasks.length && weekTasks.length > 0;
 
-            return (
-              <Card key={milestone.weekNumber}>
-                <CardHeader className="p-4">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setExpandedWeek(isOpen ? 0 : milestone.weekNumber)}
-                    className="flex w-full items-center justify-between gap-3 text-left"
-                  >
-                    <div className="flex items-center gap-2">
-                      {isOpen ? (
-                        <ChevronDown className="h-4 w-4 text-[var(--text-secondary)]" />
-                      ) : (
-                        <ChevronRight className="h-4 w-4 text-[var(--text-secondary)]" />
-                      )}
-                      <div>
-                        <CardTitle className="text-sm">{milestone.title}</CardTitle>
-                        <CardDescription className="text-xs">
-                          Focus: {(milestone.focusSkills || []).join(', ')}
-                        </CardDescription>
-                      </div>
-                    </div>
-                    <Badge
-                      variant={
-                        doneCount === weekTasks.length && weekTasks.length > 0
-                          ? 'success'
-                          : 'outline'
-                      }
-                    >
-                      {doneCount}/{weekTasks.length} Done
-                    </Badge>
-                  </button>
-                </CardHeader>
-
-                {isOpen ? (
-                  <CardContent className="space-y-4 border-t border-[var(--border-default)] p-4">
-                    <p className="text-xs text-[var(--text-secondary)]">
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        Mini Project Brief:
-                      </span>{' '}
-                      {milestone.projectBrief}
-                    </p>
-
-                    {milestone.resources?.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
-                        {milestone.resources.map((res, rIdx) => {
-                          const isHttp = (res.searchQueryOrVerifiedUrl || '').startsWith('http');
-                          return isHttp ? (
-                            <a
-                              key={rIdx}
-                              href={res.searchQueryOrVerifiedUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--border-default)] px-2.5 py-1 text-xs text-[var(--primary-text)] hover:bg-[var(--accent-soft)]"
-                            >
-                              <BookOpen className="h-3 w-3" aria-hidden="true" />
-                              {res.title}
-                            </a>
+              return (
+                <div key={milestone.weekNumber} className="relative">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute -left-[27px] top-5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-[var(--bg-canvas)]',
+                      isWeekDone ? 'bg-[var(--success-text)]' : 'bg-[var(--primary)]'
+                    )}
+                  />
+                  <Card>
+                    <CardHeader className="p-4">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setExpandedWeek(isOpen ? 0 : milestone.weekNumber)}
+                        className="flex w-full items-center justify-between gap-3 text-left cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2">
+                          {isOpen ? (
+                            <ChevronDown className="h-4 w-4 text-[var(--text-secondary)]" />
                           ) : (
-                            <Badge key={rIdx} variant="default">
-                              {res.searchQueryOrVerifiedUrl}
-                            </Badge>
-                          );
-                        })}
-                      </div>
-                    ) : null}
-
-                    <div className="space-y-2">
-                      {weekTasks.map((task) => (
-                        <button
-                          key={task.id}
-                          type="button"
-                          role="checkbox"
-                          aria-checked={task.isCompleted}
-                          onClick={() =>
-                            toggleTaskMutation.mutate({
-                              roadmapId: roadmap.id,
-                              taskId: task.id,
-                              isCompleted: !task.isCompleted,
-                            })
-                          }
-                          className="flex w-full items-center justify-between gap-3 rounded-[8px] border border-[var(--border-default)] px-3 py-2.5 text-left text-sm transition-colors hover:bg-[var(--bg-elevated)]"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            {task.isCompleted ? (
-                              <CheckSquare
-                                className="h-4 w-4 shrink-0 text-[var(--success-text)]"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <Square
-                                className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span
-                              className={
-                                task.isCompleted
-                                  ? 'text-[var(--text-muted)] line-through'
-                                  : 'text-[var(--text-primary)]'
-                              }
-                            >
-                              Day {task.dayNumber}: {task.taskTitle}
-                            </span>
+                            <ChevronRight className="h-4 w-4 text-[var(--text-secondary)]" />
+                          )}
+                          <div>
+                            <CardTitle className="text-sm">{milestone.title}</CardTitle>
+                            <CardDescription className="text-xs">
+                              Focus: {(milestone.focusSkills || []).join(', ')}
+                            </CardDescription>
                           </div>
-                          <Badge variant="outline" className="capitalize">
-                            {task.taskType}
-                          </Badge>
-                        </button>
-                      ))}
-                    </div>
-                  </CardContent>
-                ) : null}
-              </Card>
-            );
-          })}
+                        </div>
+                        <Badge variant={isWeekDone ? 'success' : 'outline'}>
+                          {doneCount}/{weekTasks.length} Done
+                        </Badge>
+                      </button>
+                    </CardHeader>
+
+                    {isOpen ? (
+                      <CardContent className="space-y-4 border-t border-[var(--border-default)] p-4">
+                        <p className="text-xs text-[var(--text-secondary)]">
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            Mini Project Brief:
+                          </span>{' '}
+                          {milestone.projectBrief}
+                        </p>
+
+                        {milestone.resources?.length > 0 ? (
+                          <div className="flex flex-wrap gap-2">
+                            {milestone.resources.map((res, rIdx) => {
+                              const isHttp = (res.searchQueryOrVerifiedUrl || '').startsWith(
+                                'http'
+                              );
+                              return isHttp ? (
+                                <a
+                                  key={rIdx}
+                                  href={res.searchQueryOrVerifiedUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--border-default)] px-2.5 py-1 text-xs text-[var(--primary-text)] hover:bg-[var(--accent-soft)]"
+                                >
+                                  <BookOpen className="h-3 w-3" aria-hidden="true" />
+                                  {res.title}
+                                </a>
+                              ) : (
+                                <Badge key={rIdx} variant="default">
+                                  {res.searchQueryOrVerifiedUrl}
+                                </Badge>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+
+                        <div className="space-y-2">
+                          {weekTasks.map((task) => (
+                            <button
+                              key={task.id}
+                              type="button"
+                              role="checkbox"
+                              aria-checked={task.isCompleted}
+                              onClick={() =>
+                                toggleTaskMutation.mutate({
+                                  roadmapId: roadmap.id,
+                                  taskId: task.id,
+                                  isCompleted: !task.isCompleted,
+                                })
+                              }
+                              className="flex w-full items-center justify-between gap-3 rounded-[8px] border border-[var(--border-default)] px-3 py-2.5 text-left text-sm transition-colors hover:bg-[var(--bg-elevated)] cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                {task.isCompleted ? (
+                                  <CheckSquare
+                                    className="h-4 w-4 shrink-0 text-[var(--success-text)]"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Square
+                                    className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span
+                                  className={
+                                    task.isCompleted
+                                      ? 'text-[var(--text-muted)] line-through'
+                                      : 'text-[var(--text-primary)]'
+                                  }
+                                >
+                                  Day {task.dayNumber}: {task.taskTitle}
+                                </span>
+                              </div>
+                              <Badge variant="outline" className="capitalize">
+                                {task.taskType}
+                              </Badge>
+                            </button>
+                          ))}
+                        </div>
+                      </CardContent>
+                    ) : null}
+                  </Card>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

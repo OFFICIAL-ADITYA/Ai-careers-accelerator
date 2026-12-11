@@ -17,7 +17,7 @@ function createRateLimitHandler(code, message) {
 }
 
 /**
- * Builds an Express rate limiter returning CareerPilot's standard 429 envelope.
+ * Builds an Express rate limiter returning NextOfSkill's standard 429 envelope.
  */
 export function createLimiter({
   windowMs,

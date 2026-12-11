@@ -1,4 +1,4 @@
-# CareerPilot AI — AI Career Accelerator
+# NextOfSkill — AI Career Accelerator
 
 > **Tagline:** Analyse. Learn. Prepare. Get Hired.  
 > **Project Status:** **Phase 14 Complete (`TASK-049`–`TASK-052` Verified; All MVP Application & Hardening Phases Complete — Phases 2–14)** — All MVP modules, security hardening regressions (IDOR, NoSQL injection guard, rate limits, PII log redaction, MongoDB compound `IXSCAN` verification), Python AI golden evaluation & prompt-injection suites, full Chromium Playwright E2E journey, Light/Dark WCAG 2.2 AA Axe-core & `320px/768px/1440px` responsive audits, and `autocannon` `p95` API benchmarks (`<= 132.3ms` across sampled routes) are verified across `python/`, `backend/`, and `frontend/`. Next phase: Phase 15 (`TASK-053`–`TASK-056` Production Deployment & Release).
@@ -7,7 +7,7 @@
 
 ## 1. Project Overview & Vision
 
-**CareerPilot AI** is a full-stack AI-powered career development SaaS platform designed for students, recent graduates, job seekers, and working professionals. Rather than offering disconnected single-purpose AI widgets, CareerPilot AI unifies preparation into a measurable closed-loop workflow:
+**NextOfSkill** is a full-stack AI-powered career development SaaS platform designed for students, recent graduates, job seekers, and working professionals. Rather than offering disconnected single-purpose AI widgets, NextOfSkill unifies preparation into a measurable closed-loop workflow:
 
 **Analyze → Identify Gaps → Learn → Assess → Practice Interviews → Apply → Improve**
 
@@ -37,7 +37,7 @@ At the heart of the platform sits the **Career Readiness Score (CRS)**—a trans
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend (`frontend/`)** | React.js (Vite), ES6+ JS, Tailwind CSS, Shadcn UI, React Router, Redux Toolkit, TanStack Query, Axios, React Hook Form, Zod, Framer Motion, Lucide React, Recharts |
+| **Frontend (`frontend/`)** | React.js (Vite), ES6+ JS, Tailwind CSS, Shadcn UI, **React Bits (`src/tailwind/`)**, React Router, Redux Toolkit, TanStack Query, Axios, React Hook Form, Zod, Framer Motion, Lucide React, Recharts |
 | **Backend (`backend/`)** | Node.js, Express.js, MongoDB Atlas, Mongoose ODM, JWT + bcrypt, Multer, Zod, Helmet, CORS, Express Rate Limit, Pino, Swagger/OpenAPI, S3-compatible Private Storage |
 | **AI/ML Service (`python/`)** | Python, FastAPI, Uvicorn, Pydantic, PyMuPDF, `python-docx`, spaCy, Scikit-learn, NumPy, Pandas, `sentence-transformers` (`all-MiniLM-L6-v2`), Provider-independent LLM adapter (Gemini / OpenAI) |
 | **Quality & Infra** | ESLint, Prettier, Ruff, Vitest, React Testing Library, Supertest, Pytest, HTTPX, Playwright, Docker, Docker Compose, GitHub Actions, Vercel, Render/Railway |
@@ -64,19 +64,21 @@ Node.js / Express API Gateway (Authoritative Business Logic & Auth)
 
 ```text
 AI-Career-Accelerator/
-├── frontend/                 # React + Vite SPA (currently .gitkeep)
-├── backend/                  # Node.js + Express API Gateway (currently .gitkeep)
-├── python/                   # FastAPI AI/ML Microservice (currently .gitkeep)
-├── PRD.md                    # Product Requirements Document
-├── DESIGN.md                 # UI/UX Design System & Wireframes
-├── TECH_STACK.md             # Stack Rationale, Compatibility & Costs
-├── TASKS.md                  # 56-Task Engineering Backlog (Phases 0–15)
-├── ARCHITECTURE.md           # System Architecture, Sequences & ADRs
-├── DATABASE_SCHEMA.md        # 26 MongoDB Collections & Indexes
-├── API_DOCUMENTATION.md      # /api/v1 & /internal/v1 REST Contracts
-├── USER_FLOWS.md             # End-to-End Journeys & Edge-Case Flows
-├── ACCEPTANCE_CRITERIA.md    # Given-When-Then Criteria & Traceability Matrix
-├── README.md                 # Project Overview & Proposed Setup Guide
+├── frontend/                 # React + Vite SPA
+├── backend/                  # Node.js + Express API Gateway
+├── python/                   # FastAPI AI/ML Microservice
+├── docs/                     # Project, architecture, schema, API, and design documentation
+│   ├── PRD.md
+│   ├── DESIGN.md
+│   ├── TECH_STACK.md
+│   ├── TASKS.md
+│   ├── ARCHITECTURE.md
+│   ├── DATABASE_SCHEMA.md
+│   ├── API_DOCUMENTATION.md
+│   ├── USER_FLOWS.md
+│   ├── ACCEPTANCE_CRITERIA.md
+│   └── ...
+├── README.md                 # Project Overview & Setup Guide
 └── .env.example              # Reference Environment Configuration
 ```
 
@@ -84,16 +86,21 @@ AI-Career-Accelerator/
 
 ## 6. Documentation Index
 
-1. [PRD.md](./PRD.md) — Product vision, personas, `FR-001`..`FR-067`, `NFR-001`..`NFR-015`, roadmap, and risks.
-2. [DESIGN.md](./DESIGN.md) — Light/Dark color tokens, typography, WCAG 2.2 AA rules, components, and wireframes.
-3. [TECH_STACK.md](./TECH_STACK.md) — Selected libraries, alternatives, cost estimates, and licensing notes.
-4. [ARCHITECTURE.md](./ARCHITECTURE.md) — System boundaries, sequence diagrams, security architecture, and ADRs.
-5. [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) — ER diagram, 26 collection schemas, compound indexes, and retention rules.
-6. [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) — Standardized envelopes, public `/api/v1/*`, and internal `/internal/v1/*` contracts.
-7. [USER_FLOWS.md](./USER_FLOWS.md) — Detailed user journeys, error states, and recovery paths.
-8. [TASKS.md](./TASKS.md) — Phased implementation backlog (`TASK-001`..`TASK-056`) with dependencies.
-9. [ACCEPTANCE_CRITERIA.md](./ACCEPTANCE_CRITERIA.md) — Testable `AC-001`..`AC-042`, AI eval criteria, and Requirements Traceability Matrix.
-10. [.env.example](./.env.example) — Reference environment variables by service.
+1. [PRD.md](./docs/PRD.md) — Product vision, personas, `FR-001`..`FR-067`, `NFR-001`..`NFR-015`, roadmap, and risks.
+2. [DESIGN.md](./docs/DESIGN.md) — Light/Dark color tokens, typography, WCAG 2.2 AA rules, components, and wireframes.
+3. [TECH_STACK.md](./docs/TECH_STACK.md) — Selected libraries, alternatives, cost estimates, and licensing notes.
+4. [ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System boundaries, sequence diagrams, security architecture, and ADRs.
+5. [DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md) — ER diagram, 26 collection schemas, compound indexes, and retention rules.
+6. [API_DOCUMENTATION.md](./docs/API_DOCUMENTATION.md) — Standardized envelopes, public `/api/v1/*`, and internal `/internal/v1/*` contracts.
+7. [USER_FLOWS.md](./docs/USER_FLOWS.md) — Detailed user journeys, error states, and recovery paths.
+8. [TASKS.md](./docs/TASKS.md) — Phased implementation backlog (`TASK-001`..`TASK-056`) with dependencies.
+9. [ACCEPTANCE_CRITERIA.md](./docs/ACCEPTANCE_CRITERIA.md) — Testable `AC-001`..`AC-042`, AI eval criteria, and Requirements Traceability Matrix.
+10. [REACT_BITS_INTEGRATION.md](./docs/REACT_BITS_INTEGRATION.md) — Verified React Bits component inventory, customizations, and reduced-motion guardrails.
+11. [UI_UX_AUDIT.md](./docs/UI_UX_AUDIT.md) — Baseline UI/UX findings and visual defect tracking prior to the React Bits redesign.
+12. [UI_UX_REDESIGN_REPORT.md](./docs/UI_UX_REDESIGN_REPORT.md) — Final UI/UX redesign engineering report, WCAG 2.2 AA verification, and Vite build metrics.
+13. [THIRD_PARTY_NOTICES.md](./docs/THIRD_PARTY_NOTICES.md) — React Bits (`MIT + Commons Clause License Condition v1.0`) and open-source dependency notices.
+14. [FINAL_INTEGRATION_REPORT.md](./docs/FINAL_INTEGRATION_REPORT.md) — End-to-end service integration and verification summary.
+15. [.env.example](./.env.example) — Reference environment variables by service.
 
 ---
 
@@ -108,18 +115,23 @@ AI-Career-Accelerator/
 - **Accounts (for non-mocked cloud integrations):** MongoDB Atlas, S3-compatible bucket (or local MinIO), Gemini or OpenAI API key
 
 ### Environment Configuration
-1. Copy [.env.example](./.env.example) as a reference and create **service-specific** `.env` files inside `frontend/`, `backend/`, and `python/` during Phase 1 to enforce least privilege.
-2. Never place secrets (`JWT_*`, `PYTHON_SERVICE_TOKEN`, `GEMINI_API_KEY`, `OPENAI_API_KEY`) under `VITE_` variables.
+1. Copy [.env.example](./.env.example) as a reference and verify the service-specific `.env` files (`frontend/.env`, `backend/.env`, `python/.env`) to enforce least privilege. Docker Compose loads these files directly (`env_file`) while keeping Docker-internal hostnames (`mongodb`, `python`, `minio`, `mailpit`) and keeping `python` off public ports.
+2. Never place secrets (`JWT_*`, `PYTHON_SERVICE_TOKEN`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `JOB_API_KEY`) under `VITE_` variables.
+3. **Timeout Budget Alignment:** Python LLM calls default to `AI_REQUEST_TIMEOUT_SECONDS=18` with `AI_MAX_RETRIES=1` (max `~38s`), Backend waits up to `PYTHON_REQUEST_TIMEOUT_MS=45000` without retrying timed-out/LLM routes, and Frontend uses `15s` standard / `60s` AI endpoint timeouts.
+4. **Authorized Job Feed Setup:** Defaults to `JOB_API_PROVIDER=demo` (clearly labeled synthetic demo jobs). Live providers are supported cleanly in `backend/src/clients/jobFeed.client.js`:
+   - `adzuna`: set `JOB_API_PROVIDER=adzuna`, `JOB_API_APP_ID=<app_id>`, `JOB_API_KEY=<app_key>` (or `<app_id>:<app_key>` in `JOB_API_KEY`)
+   - `jsearch` (RapidAPI): set `JOB_API_PROVIDER=jsearch`, `JOB_API_KEY=<rapidapi_key>`
+   - `custom_feed`: set `JOB_API_PROVIDER=custom_feed`, `JOB_API_BASE_URL=<https://...>`, `JOB_API_KEY=<bearer_token>`
 
-### Proposed Service Setup Steps (Phase 1+)
-- **Database & Local Infra (Docker):** Start local MongoDB, MinIO (S3), and Mailpit via planned `docker compose up -d`.
-- **Backend (`backend/`):** `cd backend && npm install && npm run seed && npm run dev` (planned port `5000`).
-- **Python AI (`python/`):** `cd python && python -m venv .venv && pip install -r requirements.txt && python -m spacy download en_core_web_sm && uvicorn app.main:app --reload --port 8000`.
-- **Frontend (`frontend/`):** `cd frontend && npm install && npm run dev` (planned port `5173`).
+### Service Setup & Docker Compose Commands
+- **Infrastructure Containers (Docker):** `docker compose up -d minio minio-init mailpit` (uses `pgsty/minio` + `pgsty/mc` and `axllent/mailpit` since official `minio/minio` Docker Hub tags were removed; or `docker compose up -d` for full stack when local `mongod` is not already occupying port `27017`).
+- **Backend (`backend/`):** `cd backend && npm install && npm run seed && npm run dev` (port `5000`).
+- **Python AI (`python/`):** `cd python && .venv\Scripts\uvicorn app.main:app --reload --port 8000` (port `8000`).
+- **Frontend (`frontend/`):** `cd frontend && npm install && npm run dev` (port `5173`).
 
-### Proposed Testing & Quality Commands (Phase 1+)
-- **Frontend:** `npm run lint`, `npm run test` (Vitest + RTL), `npx playwright test` (E2E)
-- **Backend:** `npm run lint`, `npm run test` (Supertest API & security tests)
+### Testing & Quality Commands
+- **Frontend:** `npm run lint`, `npm run format:check`, `npm run test` (Vitest + RTL), `npm run build`, `npx playwright test` (E2E)
+- **Backend:** `npm run lint`, `npm run format:check`, `npm run test` (Vitest + Supertest API & security tests)
 - **Python:** `ruff check .`, `ruff format --check .`, `pytest` (unit, HTTPX API, and `tests/evals/`)
 
 ---

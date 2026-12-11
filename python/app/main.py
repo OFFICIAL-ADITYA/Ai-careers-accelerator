@@ -99,7 +99,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
         openapi_url = None
 
     application = FastAPI(
-        title="CareerPilot AI — Internal Python ML Service",
+        title="NextOfSkill — Internal Python ML Service",
         version="0.1.0",
         docs_url=docs_url,
         openapi_url=openapi_url,

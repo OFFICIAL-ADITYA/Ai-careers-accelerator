@@ -1,5 +1,12 @@
 import crypto from 'node:crypto';
-import { Job, JobRecommendation, SavedJob, UserProfile, UserSkill } from '../../models/index.js';
+import {
+  Job,
+  JobRecommendation,
+  SavedJob,
+  Skill,
+  UserProfile,
+  UserSkill,
+} from '../../models/index.js';
 import { Errors } from '../../utils/AppError.js';
 
 const RECOMMENDATION_TTL_MS = 6 * 60 * 60 * 1000;
@@ -13,6 +20,9 @@ function buildFilterQuery(query = {}) {
   const oppType = query.opportunityType || query.type;
   if (oppType) {
     filter.opportunityType = oppType;
+  }
+  if (query.sourceType) {
+    filter.sourceType = query.sourceType;
   }
   if (query.workMode) {
     filter.workMode = query.workMode;
@@ -71,7 +81,139 @@ function formatJob(jobDoc, { rec, savedSet } = {}) {
   };
 }
 
+const AUTO_SYNC_COOLDOWN_MS = 60 * 60 * 1000;
+
+function matchSkillsFromText(text, allSkills) {
+  const hay = ` ${String(text || '').toLowerCase()} `;
+  const matched = [];
+  for (const skill of allSkills) {
+    const terms = [skill.canonicalName, skill.slug, ...(skill.aliases || [])].filter(
+      (t) => typeof t === 'string' && t.trim().length >= 2
+    );
+    const hit = terms.some((term) => {
+      const needle = term.trim().toLowerCase();
+      const pattern = new RegExp(`(^|[^a-z0-9])${escapeRegex(needle)}([^a-z0-9]|$)`, 'i');
+      return pattern.test(hay);
+    });
+    if (hit) {
+      matched.push(skill._id.toString());
+    }
+  }
+  return matched;
+}
+
 export function createJobsService({ pythonClient, jobFeedClient }) {
+  let activeInitialSync = null;
+  let lastAutoSyncAttemptAt = 0;
+
+  async function syncAuthorizedJobs(options = {}) {
+    if (!jobFeedClient?.fetchAuthorizedListings) {
+      return { syncedCount: 0, skippedInvalidCount: 0, deduplicatedCount: 0, isDemoMode: true };
+    }
+
+    const feedResult = await jobFeedClient.fetchAuthorizedListings({
+      fallbackToDemoOnError: true,
+      ...options,
+    });
+
+    if (feedResult.isDemoMode || !feedResult.jobs?.length) {
+      return {
+        syncedCount: 0,
+        skippedInvalidCount: feedResult.skippedInvalidCount || 0,
+        deduplicatedCount: feedResult.deduplicatedCount || 0,
+        isDemoMode: Boolean(feedResult.isDemoMode),
+        errorCode: feedResult.errorCode || null,
+      };
+    }
+
+    const allSkills = await Skill.find({}).select('_id slug canonicalName aliases').lean();
+    const skillLookup = new Map();
+    for (const s of allSkills) {
+      skillLookup.set(s.slug.toLowerCase(), s._id);
+      skillLookup.set(s.canonicalName.toLowerCase(), s._id);
+      for (const alias of s.aliases || []) {
+        skillLookup.set(String(alias).toLowerCase(), s._id);
+      }
+    }
+
+    const ops = feedResult.jobs.map((item) => {
+      const explicitIds = (item.extractedSkills || [])
+        .map((name) => skillLookup.get(String(name).toLowerCase()))
+        .filter(Boolean)
+        .map((id) => id.toString());
+      const inferredIds = matchSkillsFromText(`${item.title} ${item.description}`, allSkills);
+      const requiredSkillIds = [...new Set([...explicitIds, ...inferredIds])];
+
+      return {
+        updateOne: {
+          filter: { sourceType: 'authorized_api', externalId: item.externalId },
+          update: {
+            $set: {
+              externalId: item.externalId,
+              sourceType: 'authorized_api',
+              isDemoData: false,
+              title: item.title,
+              companyName: item.companyName,
+              opportunityType: item.opportunityType,
+              workMode: item.workMode,
+              location: item.location,
+              experienceLevel: item.experienceLevel,
+              ...(item.compensation ? { compensation: item.compensation } : {}),
+              description: item.description,
+              requiredSkillIds,
+              applyUrl: item.applyUrl,
+              status: 'active',
+            },
+          },
+          upsert: true,
+        },
+      };
+    });
+
+    await Job.bulkWrite(ops, { ordered: false });
+
+    return {
+      syncedCount: ops.length,
+      skippedInvalidCount: feedResult.skippedInvalidCount,
+      deduplicatedCount: feedResult.deduplicatedCount,
+      isDemoMode: false,
+      provider: feedResult.provider,
+      pagination: feedResult.pagination,
+    };
+  }
+
+  async function ensureInitialLiveSync() {
+    const meta = jobFeedClient?.getFeedMetadata?.();
+    if (!meta || meta.isDemoMode) {
+      return;
+    }
+    if (Date.now() - lastAutoSyncAttemptAt < AUTO_SYNC_COOLDOWN_MS) {
+      return;
+    }
+    const existingLiveCount = await Job.countDocuments({
+      sourceType: 'authorized_api',
+      status: 'active',
+    });
+    if (existingLiveCount > 0) {
+      return;
+    }
+    if (!activeInitialSync) {
+      lastAutoSyncAttemptAt = Date.now();
+      activeInitialSync = syncAuthorizedJobs({
+        query: 'software engineering intern fresher',
+        location: 'India',
+        country: 'in',
+        opportunityType: 'internship',
+        limit: 10,
+      })
+        .catch(() => null)
+        .finally(() => {
+          activeInitialSync = null;
+        });
+    }
+    await activeInitialSync;
+  }
+
   async function getUserContextAndHash(userId) {
     const [profile, userSkills] = await Promise.all([
       UserProfile.findOne({ userId }).populate('primaryTargetRoleId', 'title slug').lean(),
@@ -110,6 +252,7 @@ export function createJobsService({ pythonClient, jobFeedClient }) {
 
   return {
     async listJobs(userId, query = {}) {
+      await ensureInitialLiveSync();
       const filter = buildFilterQuery(query);
       const page = Number(query.page || 1);
       const limit = Number(query.limit || 20);
@@ -147,7 +290,8 @@ export function createJobsService({ pythonClient, jobFeedClient }) {
       return {
         jobs: jobs.map((j) => formatJob(j, { rec: recByJobId.get(j._id.toString()), savedSet })),
         feedMetadata: feedMeta,
-        isDemoDataset: jobs.some((j) => j.isDemoData) || feedMeta.isDemoMode,
+        hasLiveListings: jobs.some((j) => j.sourceType === 'authorized_api' && !j.isDemoData),
+        isDemoDataset: jobs.length > 0 ? jobs.some((j) => j.isDemoData) : feedMeta.isDemoMode,
         pagination: {
           page,
           limit,
@@ -159,6 +303,7 @@ export function createJobsService({ pythonClient, jobFeedClient }) {
     },
 
     async getRecommendedJobs(userId, query = {}, { requestId } = {}) {
+      await ensureInitialLiveSync();
       const ctx = await getUserContextAndHash(userId);
       const filter = buildFilterQuery(query);
       const candidateJobs = await Job.find(filter)
@@ -248,6 +393,7 @@ export function createJobsService({ pythonClient, jobFeedClient }) {
       return {
         jobs: ranked,
         feedMetadata: feedMeta,
+        hasLiveListings: ranked.some((j) => j.sourceType === 'authorized_api' && !j.isDemoData),
         isDemoDataset: ranked.some((j) => j.isDemoData) || feedMeta.isDemoMode,
       };
     },
@@ -347,5 +493,7 @@ export function createJobsService({ pythonClient, jobFeedClient }) {
         ),
       };
     },
+
+    syncAuthorizedJobs,
   };
 }

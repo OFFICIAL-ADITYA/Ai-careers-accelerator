@@ -3,7 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Kanban, List, Plus, Trash2 } from 'lucide-react';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
+import { useToast } from '../../components/common/ToastContext.jsx';
+import { cn } from '../../lib/utils.js';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card.jsx';
@@ -28,6 +31,7 @@ export const STATUS_COLUMNS = [
 
 export default function ApplicationsPage() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [viewMode, setViewMode] = useState('kanban');
   const [companyName, setCompanyName] = useState('');
   const [roleTitle, setRoleTitle] = useState('');
@@ -45,6 +49,7 @@ export default function ApplicationsPage() {
       setCompanyName('');
       setRoleTitle('');
       setNotes('');
+      toast({ title: 'Application tracked', variant: 'success' });
       queryClient.invalidateQueries({ queryKey: ['applications'] });
     },
   });
@@ -67,44 +72,41 @@ export default function ApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Application Tracker
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Manage job and internship applications across all 7 stages with keyboard-accessible
-            status updates and transition history.
-          </p>
-        </div>
-
-        <div className="inline-flex rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-1">
-          <button
-            type="button"
-            onClick={() => setViewMode('kanban')}
-            className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-sm font-medium ${
-              viewMode === 'kanban'
-                ? 'bg-[var(--primary)] text-white'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            <Kanban className="h-4 w-4" aria-hidden="true" />
-            Kanban
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('list')}
-            className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-sm font-medium ${
-              viewMode === 'list'
-                ? 'bg-[var(--primary)] text-white'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            <List className="h-4 w-4" aria-hidden="true" />
-            List
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Pipeline Management"
+        title="Application Tracker"
+        description="Manage job and internship applications across all 7 stages with keyboard-accessible status updates and transition history."
+        actions={
+          <div className="inline-flex rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-1">
+            <button
+              type="button"
+              onClick={() => setViewMode('kanban')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer',
+                viewMode === 'kanban'
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              <Kanban className="h-4 w-4" aria-hidden="true" />
+              Kanban
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer',
+                viewMode === 'list'
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              <List className="h-4 w-4" aria-hidden="true" />
+              List
+            </button>
+          </div>
+        }
+      />
 
       {/* Add Application Form */}
       <Card>

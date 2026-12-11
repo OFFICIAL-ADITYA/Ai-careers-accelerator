@@ -1,7 +1,7 @@
-import { apiClient } from '../../lib/axios.js';
+import { aiRequestConfig, apiClient } from '../../lib/axios.js';
 
 export async function generateRoadmap(payload) {
-  const response = await apiClient.post('/roadmaps/generate', payload);
+  const response = await apiClient.post('/roadmaps/generate', payload, aiRequestConfig);
   return response.data?.data;
 }
 
@@ -18,6 +18,6 @@ export async function toggleRoadmapTask(roadmapId, taskId, isCompleted) {
 }
 
 export async function recalibrateRoadmap(roadmapId) {
-  const response = await apiClient.post(`/roadmaps/${roadmapId}/recalibrate`);
+  const response = await apiClient.post(`/roadmaps/${roadmapId}/recalibrate`, {}, aiRequestConfig);
   return response.data?.data;
 }

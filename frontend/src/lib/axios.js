@@ -4,15 +4,19 @@ import { clearAuth, updateAccessToken } from '../features/auth/authSlice.js';
 
 const DEFAULT_API_BASE_URL = 'http://localhost:5000/api/v1';
 
+export const DEFAULT_REQUEST_TIMEOUT_MS = 15000;
+export const AI_REQUEST_TIMEOUT_MS = 60000;
+export const aiRequestConfig = Object.freeze({ timeout: AI_REQUEST_TIMEOUT_MS });
+
 /**
- * Creates a configured Axios instance for CareerPilot API Gateway calls.
+ * Creates a configured Axios instance for NextOfSkill API Gateway calls.
  */
 export function createApiClient(
   baseURL = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
 ) {
   return axios.create({
     baseURL,
-    timeout: 15000,
+    timeout: DEFAULT_REQUEST_TIMEOUT_MS,
     withCredentials: true,
     headers: {
       'Content-Type': 'application/json',

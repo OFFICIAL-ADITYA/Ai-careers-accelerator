@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Activity, Cpu, MessageSquareWarning, ShieldCheck, Users } from 'lucide-react';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
+import { cn } from '../../lib/utils.js';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card.jsx';
@@ -68,42 +70,38 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Admin Console
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Audited user governance, AI token telemetry, feedback triage, and immutable system audit
-            logs.
-          </p>
-        </div>
-
-        <div className="inline-flex flex-wrap rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-1">
-          {[
-            { id: 'overview', label: 'Analytics' },
-            { id: 'users', label: 'Users' },
-            { id: 'feedback', label: 'Feedback' },
-            { id: 'audit', label: 'Audit Logs' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                setActionMsg('');
-                setActiveTab(tab.id);
-              }}
-              className={`rounded-[6px] px-3 py-1.5 text-sm font-medium ${
-                activeTab === tab.id
-                  ? 'bg-[var(--primary)] text-white'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Platform Governance"
+        title="Admin Console"
+        description="Audited user governance, AI token telemetry, feedback triage, and immutable system audit logs."
+        actions={
+          <div className="inline-flex flex-wrap rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-1">
+            {[
+              { id: 'overview', label: 'Analytics' },
+              { id: 'users', label: 'Users' },
+              { id: 'feedback', label: 'Feedback' },
+              { id: 'audit', label: 'Audit Logs' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActionMsg('');
+                  setActiveTab(tab.id);
+                }}
+                className={cn(
+                  'rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer',
+                  activeTab === tab.id
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
       {actionMsg ? (
         <p role="status" className="text-sm font-medium text-[var(--success-text)]">

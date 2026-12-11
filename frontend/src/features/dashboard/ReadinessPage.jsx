@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorState } from '../../components/common/ErrorState.jsx';
+import { PageHeader } from '../../components/common/PageHeader.jsx';
 import { SkeletonCard } from '../../components/common/SkeletonCard.jsx';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
@@ -37,30 +38,25 @@ export default function ReadinessPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Career Readiness Score
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Transparent weighted preparation index across resume, skills, assessments, and mock
-            interviews.
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          disabled={recalcMutation.isPending}
-          onClick={() => recalcMutation.mutate()}
-        >
-          <RefreshCw
-            className={`mr-2 h-4 w-4 ${recalcMutation.isPending ? 'animate-spin' : ''}`}
-            aria-hidden="true"
-          />
-          Recalculate Now
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Weighted Preparation Index"
+        title="Career Readiness Score"
+        description="Transparent weighted preparation index across resume, skills, assessments, and mock interviews."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            disabled={recalcMutation.isPending}
+            onClick={() => recalcMutation.mutate()}
+          >
+            <RefreshCw
+              className={`mr-2 h-4 w-4 ${recalcMutation.isPending ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            Recalculate Now
+          </Button>
+        }
+      />
 
       {crsQuery.isLoading ? (
         <SkeletonCard lines={5} />
